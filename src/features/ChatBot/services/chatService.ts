@@ -102,7 +102,7 @@ const askGeminiDirectly = async (messages: Message[], newMessage: string) => {
 
     const { GoogleGenerativeAI } = await import('@google/generative-ai');
     const model = new GoogleGenerativeAI(apiKey).getGenerativeModel({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.5-flash-lite',
         systemInstruction: CV_CONTEXT,
     });
     const history = messages.map((m) => ({
