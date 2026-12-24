@@ -1,0 +1,290 @@
+.profile {
+    position: relative;
+    z-index: var(--z-paper);
+    padding: clamp(90px, 15vh, 170px) var(--gutter) calc(var(--section-space) + 60px);
+}
+
+.profile__text {
+    max-width: 20.5em;
+    font-size: clamp(33px, 5.5vw, 96px);
+    font-weight: 800;
+    font-stretch: 76%;
+    line-height: 1.06;
+}
+
+.ink {
+    display: inline-block;
+    white-space: nowrap;
+    color: var(--color-unprinted);
+    transition: color 380ms linear;
+}
+
+.ink.is-inked {
+    color: var(--color-foreground);
+}
+
+/* ---------- Viñetas ---------- */
+.vignette {
+    display: inline-block;
+    width: 1.5em;
+    height: 0.8em;
+    margin: 0 0.02em 0 0.16em;
+    vertical-align: -0.1em;
+    overflow: hidden;
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    scale: 0;
+    rotate: -14deg;
+    transition:
+        scale 520ms cubic-bezier(0.34, 1.5, 0.64, 1),
+        rotate 520ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+.ink.is-inked .vignette {
+    scale: 1;
+    rotate: -3deg;
+}
+
+.ink:nth-child(even) .vignette {
+    rotate: 12deg;
+}
+
+.ink.is-inked:nth-child(even) .vignette {
+    rotate: 2deg;
+}
+
+.vignette svg {
+    width: 100%;
+    height: 100%;
+}
+
+.vignette path,
+.vignette circle {
+    fill: currentColor;
+}
+
+.vignette--photo {
+    width: 0.86em;
+    height: 0.86em;
+}
+
+.vignette--photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vignette--truck {
+    background: var(--color-action);
+    color: var(--color-on-action);
+    --hole: var(--color-action);
+}
+
+.vignette .v-hole {
+    fill: var(--hole, var(--color-surface));
+}
+
+.vignette .v-road {
+    stroke: currentColor;
+    stroke-width: 4;
+    stroke-dasharray: 18 12;
+    animation: road 620ms linear infinite;
+}
+
+.v-truck {
+    animation: bump 310ms ease-in-out infinite alternate;
+}
+
+@keyframes road {
+    to {
+        stroke-dashoffset: 30;
+    }
+}
+
+@keyframes bump {
+    to {
+        transform: translateY(-2.5px);
+    }
+}
+
+.vignette--invoice {
+    background: var(--color-foreground);
+    color: var(--color-background);
+}
+
+.vignette .v-paper {
+    fill: var(--papel);
+}
+
+.vignette .v-lines,
+.vignette .v-total {
+    stroke: var(--tinta-900);
+    stroke-width: 4;
+    fill: none;
+}
+
+.vignette .v-total {
+    stroke: var(--rojo-500);
+    stroke-width: 9;
+}
+
+.v-ticket {
+    animation: feed 3.4s steps(9, end) infinite;
+}
+
+@keyframes feed {
+    from {
+        transform: translateY(-70px);
+    }
+    72%,
+    to {
+        transform: translateY(18px);
+    }
+}
+
+.v-box {
+    animation: stack 3.4s cubic-bezier(0.34, 1.3, 0.64, 1) infinite both;
+}
+
+@keyframes stack {
+    0% {
+        transform: translateY(-90px);
+    }
+    12%,
+    82% {
+        transform: none;
+    }
+    94%,
+    to {
+        transform: translateY(90px);
+    }
+}
+
+.vignette--tax {
+    background: var(--color-action);
+    color: var(--color-on-action);
+}
+
+.v-tax {
+    display: flex;
+    justify-content: center;
+    font-size: 0.7em;
+    font-weight: 900;
+    font-stretch: 100%;
+    line-height: 1.16em;
+}
+
+.v-tax > span {
+    height: 1.16em;
+    overflow: hidden;
+    text-align: right;
+}
+
+.v-tax b {
+    display: block;
+    font-weight: inherit;
+    animation: rate 4.2s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+
+@keyframes rate {
+    0%,
+    22% {
+        transform: translateY(0);
+    }
+    33%,
+    55% {
+        transform: translateY(-100%);
+    }
+    66%,
+    88% {
+        transform: translateY(-200%);
+    }
+    100% {
+        transform: translateY(-300%);
+    }
+}
+
+[data-motion='off'] .vignette * {
+    animation: none;
+}
+
+/* Las viñetas solo gastan cuadros cuando ya se imprimieron. */
+.ink:not(.is-inked) .vignette * {
+    animation-play-state: paused;
+}
+
+/* ---------- Cifras: lista de precios ---------- */
+.figures {
+    margin-top: clamp(80px, 12vw, 180px);
+    border-bottom: var(--rule);
+}
+
+.figures__row {
+    --button-ink: var(--color-foreground);
+    --button-ink-fg: var(--color-background);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-6);
+    margin: 0 calc(var(--gutter) * -1);
+    padding: clamp(12px, 1.6vw, 26px) var(--gutter);
+}
+
+.figures__row::after {
+    content: '';
+    position: absolute;
+    inset: 0 var(--gutter) auto;
+    border-top: var(--rule);
+}
+
+.figures dt {
+    padding-bottom: 0.5em;
+    font-size: var(--size-xl);
+    font-weight: 700;
+    font-stretch: 88%;
+    line-height: 1.2;
+}
+
+.figures small {
+    display: block;
+    font-size: var(--size-md);
+    font-weight: 600;
+    font-stretch: 100%;
+}
+
+.figures dd {
+    font-size: clamp(66px, 13.4vw, 236px);
+    font-weight: 900;
+    font-stretch: 66%;
+    line-height: 0.92;
+    transition: font-stretch var(--time-enter) var(--ease);
+}
+
+@media (hover: hover) {
+    .figures__row:hover dd {
+        font-stretch: 100%;
+    }
+}
+
+@media (max-width: 760px) {
+    .profile__text {
+        font-size: min(9.4vw, 52px);
+    }
+
+    .figures__row {
+        grid-template-columns: 1fr;
+        align-items: start;
+        gap: 0;
+    }
+
+    .figures dt {
+        order: 2;
+        padding-bottom: 0;
+        font-size: var(--size-lg);
+    }
+
+    .figures dd {
+        font-size: 27vw;
+        font-stretch: 74%;
+    }
+}

@@ -1,14 +1,7 @@
-export type Role = 'user' | 'assistant' | 'model';
-
 export interface Message {
     id: string;
-    role: Role;
+    role: 'user' | 'assistant';
     text: string;
-}
-
-export interface ChatState {
-    isOpen: boolean;
-    messages: Message[];
-    input: string;
-    isLoading: boolean;
+    /** La pregunta que no se pudo contestar y su aviso no se mandan como historial. */
+    failed?: boolean;
 }

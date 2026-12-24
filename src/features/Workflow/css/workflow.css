@@ -1,0 +1,145 @@
+.workflow {
+    position: relative;
+    z-index: var(--z-paper);
+    padding: clamp(48px, 7vw, 120px) var(--gutter) calc(var(--section-space) + 40px);
+}
+
+.workflow__title {
+    font-size: clamp(52px, 8.6vw, 150px);
+    font-weight: 900;
+    font-stretch: 72%;
+    line-height: 0.88;
+}
+
+.workflow__body {
+    --gap: clamp(32px, 5vw, 96px);
+    --plate: calc((100vw - 2 * var(--gutter) - var(--gap)) * 0.58);
+    --plate-height: min(var(--plate) * 0.75, 100svh - 190px);
+    display: grid;
+    grid-template-columns: var(--plate) minmax(0, 1fr);
+    gap: var(--gap);
+    margin-top: clamp(32px, 4vw, 64px);
+}
+
+.workflow__print {
+    position: sticky;
+    top: calc((100svh + var(--strip-height) - var(--plate-height) - 60px) / 2);
+    align-self: start;
+}
+
+.workflow__plate {
+    position: relative;
+    height: var(--plate-height);
+    background: var(--papel);
+    overflow: hidden;
+}
+
+.workflow__plate img,
+.workflow__plate canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.workflow__plate img {
+    object-fit: cover;
+    object-position: 0 0;
+}
+
+.workflow__plate canvas {
+    opacity: 0;
+}
+
+.workflow__plate canvas.is-ready {
+    opacity: 1;
+}
+
+/* Sin WebGL la lámina es la foto: no hay puntos que contar. */
+.no-gl .workflow figcaption {
+    display: none;
+}
+
+.workflow figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-6);
+    margin-top: var(--space-4);
+}
+
+.workflow figcaption strong {
+    font-size: var(--size-2xl);
+    font-weight: 900;
+    font-stretch: 80%;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.workflow__steps li {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* Cada paso mide como la lámina: el primero y el último quedan a su altura. */
+    min-height: var(--plate-height);
+    color: var(--color-unprinted);
+    transition: color 420ms linear;
+}
+
+.workflow__steps li.is-on {
+    color: var(--color-foreground);
+}
+
+.workflow__steps h3 {
+    font-size: clamp(38px, 4.7vw, 84px);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 0.96;
+    transition: font-stretch var(--time-sheet) var(--ease);
+}
+
+.workflow__steps .is-on h3 {
+    font-stretch: 84%;
+}
+
+.workflow__steps p {
+    max-width: 34ch;
+    margin-top: var(--space-4);
+    font-size: var(--size-lg);
+    font-weight: 500;
+    line-height: 1.42;
+}
+
+@media (max-width: 900px) {
+    .workflow__body {
+        display: block;
+    }
+
+    /* En el teléfono la lámina queda pegada arriba y los pasos corren por debajo. */
+    .workflow__print {
+        top: var(--strip-height);
+        z-index: 1;
+        margin: 0 calc(var(--gutter) * -1);
+        padding-bottom: var(--space-3);
+        background: var(--color-background);
+    }
+
+    .workflow__plate {
+        height: auto;
+        aspect-ratio: 16 / 10;
+    }
+
+    .workflow figcaption {
+        padding: 0 var(--gutter);
+        margin-top: var(--space-2);
+    }
+
+    .workflow figcaption > span {
+        display: none;
+    }
+
+    .workflow__steps li {
+        min-height: 40svh;
+    }
+}

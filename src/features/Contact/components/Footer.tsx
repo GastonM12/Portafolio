@@ -1,17 +1,56 @@
-import React from 'react';
-import { useLanguage } from '../../../context/LanguageContext';
+import React, { useEffect, useState } from 'react';
+import { useCopy } from '../../../content/copy';
+import { reduced } from '../../../lib/frame';
+import { goTo } from '../../../lib/goTo';
+import { Odometer } from '../../../ui/Odometer';
+import { Tabs } from './Tabs';
+
+const clock = new Intl.DateTimeFormat('es-AR', {
+    timeZone: 'America/Argentina/Cordoba',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+});
+
+const useSantaFeTime = () => {
+    const [time, setTime] = useState(() => clock.format(new Date()));
+    useEffect(() => {
+        const timer = window.setInterval(() => setTime(clock.format(new Date())), 1000);
+        return () => window.clearInterval(timer);
+    }, []);
+    return time;
+};
+
+/** Se recarga la página: el movimiento se decide antes del primer render. */
+const toggleEffects = () => {
+    try {
+        localStorage.setItem('gm-motion', reduced ? 'on' : 'off');
+        location.reload();
+    } catch {
+        /* sin almacenamiento no hay dónde guardar la elección */
+    }
+};
 
 export const Footer: React.FC = () => {
-    const { language } = useLanguage();
-
+    const { t } = useCopy();
+    const time = useSantaFeTime();
     return (
-        <div className="container mx-auto pt-12 border-t border-slate-200 dark:border-white/5 flex flex-col sm:flex-row justify-between items-center text-slate-500 dark:text-slate-500 text-sm">
-            <p>&copy; {new Date().getFullYear()} Gaston Mori. {language === 'en' ? 'All rights reserved.' : 'Todos los derechos reservados.'}</p>
-            <div className="flex gap-4 mt-4 sm:mt-0">
-                <span>Full Stack Developer</span>
-                <span>•</span>
-                <span>{language === 'en' ? 'Open to Work' : 'Disponible para trabajar'}</span>
+        <footer className="foot sheet--wall">
+            <Tabs />
+            <div className="foot__row">
+                <p className="foot__clock">
+                    <Odometer value={time} />
+                    <span>{t.contact.clock}</span>
+                </p>
+                <div className="foot__links">
+                    <button type="button" onClick={toggleEffects}>
+                        {reduced ? t.contact.move : t.contact.still}
+                    </button>
+                    <a href="#inicio" onClick={goTo('inicio')}>
+                        {t.contact.top}
+                    </a>
+                </div>
             </div>
-        </div>
+        </footer>
     );
 };

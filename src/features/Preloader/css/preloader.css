@@ -1,0 +1,82 @@
+.loader {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-loader);
+    overflow: hidden;
+}
+
+.loader__half,
+.loader__fiber,
+.loader__sheet {
+    position: absolute;
+    inset: 0;
+}
+
+.loader__fiber {
+    background: var(--papel);
+}
+
+.loader__sheet {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: var(--gutter);
+    background: var(--rojo-500);
+    color: var(--tinta-900);
+}
+
+.loader__sheet strong {
+    font-size: 24.5vw;
+    font-weight: 900;
+    line-height: 0.76;
+    margin-left: -0.05em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.loader__sheet p {
+    margin-top: 0.7em;
+    font-size: var(--size-3xl);
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 1;
+}
+
+/* Tira de control de color, como en el margen de un pliego. */
+.loader__inks {
+    position: absolute;
+    top: var(--gutter);
+    left: var(--gutter);
+    display: flex;
+}
+
+.loader__inks i {
+    width: 34px;
+    height: 34px;
+    background: var(--celeste-300);
+}
+
+.loader__inks i:nth-child(2) {
+    background: var(--papel);
+}
+
+.loader__inks i:nth-child(3) {
+    background: var(--tinta-900);
+}
+
+.loader__half {
+    transition: transform 1050ms cubic-bezier(0.62, 0, 0.18, 1);
+    will-change: transform;
+}
+
+.loader.is-tear {
+    pointer-events: none;
+}
+
+.loader.is-tear .loader__half:first-child {
+    transform: translate3d(-96%, 14%, 0) rotate(-13deg);
+}
+
+.loader.is-tear .loader__half:last-child {
+    transform: translate3d(92%, -8%, 0) rotate(10deg);
+}

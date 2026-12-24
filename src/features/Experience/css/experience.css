@@ -1,0 +1,325 @@
+.experience {
+    position: relative;
+    z-index: var(--z-paper);
+    padding: clamp(40px, 6vw, 90px) var(--gutter) var(--section-space);
+}
+
+.experience__title {
+    margin-bottom: clamp(40px, 6vw, 96px);
+}
+
+.experience__wall {
+    display: flex;
+    flex-direction: column;
+    gap: 34vh;
+}
+
+.poster {
+    position: sticky;
+    top: 68px;
+}
+
+.poster__sheet {
+    --pad: clamp(20px, 2.6vw, 40px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    /* --content es el alto del afiche con más texto (lo mide Experience.tsx). */
+    min-height: calc(var(--content, 0px) + var(--pad) * 2 + var(--space-6));
+    padding: var(--pad);
+    transform-origin: 50% 40%;
+    will-change: transform;
+}
+
+.poster__name {
+    line-height: 0.88;
+}
+
+.poster__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: clamp(28px, 4.6vw, 80px);
+    align-items: center;
+    padding-top: clamp(16px, 1.8vw, 26px);
+    border-top: var(--rule);
+}
+
+.poster__role {
+    font-size: var(--size-2xl);
+    font-weight: 800;
+    font-stretch: 78%;
+    line-height: 1.02;
+}
+
+.poster__when {
+    margin-top: var(--space-2);
+    font-weight: 600;
+}
+
+.poster__when span::before {
+    content: '';
+    display: inline-block;
+    width: 0.42em;
+    height: 0.42em;
+    margin: 0 0.5em 0.12em;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.poster ul {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 64ch;
+    margin-top: var(--space-5);
+    line-height: 1.42;
+}
+
+.poster ul li {
+    position: relative;
+    padding-left: 1.35em;
+}
+
+.poster ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.42em;
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background: var(--color-accent);
+}
+
+.poster strong {
+    font-weight: 800;
+}
+
+.poster__visual > * {
+    width: 100%;
+    max-height: min(440px, 52vh);
+}
+
+/* ---------- Flota ---------- */
+.fleet {
+    overflow: visible;
+}
+
+.fleet__road {
+    fill: none;
+    stroke: var(--color-foreground);
+    stroke-width: 34;
+    stroke-linejoin: round;
+}
+
+.fleet__line {
+    fill: none;
+    stroke: var(--color-background);
+    stroke-width: 2.5;
+    stroke-dasharray: 12 12;
+}
+
+.fleet__depot {
+    fill: var(--papel);
+    stroke: var(--tinta-900);
+    stroke-width: 5;
+}
+
+.fleet__door {
+    fill: var(--tinta-900);
+}
+
+.fleet__slip {
+    opacity: 0;
+}
+
+.fleet__slip path {
+    fill: var(--papel);
+    stroke: var(--tinta-900);
+    stroke-width: 2.5;
+}
+
+.fleet__slip .fleet__text {
+    fill: none;
+    stroke-width: 2.5;
+}
+
+.fleet__box {
+    fill: var(--rojo-500);
+}
+
+.fleet__box--alt {
+    fill: var(--papel);
+}
+
+.fleet__cab {
+    fill: var(--celeste-300);
+}
+
+[data-theme='dark'] .fleet__cab {
+    fill: var(--rojo-400);
+}
+
+/* ---------- Tiempo de respuesta ---------- */
+.latency {
+    color: var(--color-foreground);
+}
+
+.latency text {
+    fill: currentColor;
+    font-size: 30px;
+    font-weight: 800;
+    font-stretch: 85%;
+}
+
+.latency__rest {
+    opacity: 0.18;
+}
+
+.latency__after {
+    color: var(--color-accent);
+}
+
+.latency__after text {
+    fill: var(--color-foreground);
+}
+
+.latency__run {
+    transform-origin: 0 0;
+}
+
+.is-running .latency__before .latency__run {
+    animation: query-before 4.4s linear infinite;
+}
+
+.is-running .latency__after .latency__run {
+    animation: query-after 4.4s linear infinite;
+}
+
+@keyframes query-before {
+    from {
+        transform: scaleX(0);
+    }
+    68%,
+    to {
+        transform: none;
+    }
+}
+
+@keyframes query-after {
+    from {
+        transform: scaleX(0);
+    }
+    40.8%,
+    to {
+        transform: none;
+    }
+}
+
+[data-motion='off'] .latency__run {
+    animation: none !important;
+}
+
+/* ---------- Lighthouse ---------- */
+.score {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.score svg {
+    height: 100%;
+    max-height: inherit;
+}
+
+.score circle {
+    scale: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: scale 420ms cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+
+.score.is-in circle {
+    scale: 1;
+}
+
+.score .score__rest {
+    fill: var(--color-unprinted);
+}
+
+.score__dot {
+    fill: var(--color-accent);
+}
+
+.score strong {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    translate: -50% -42%;
+    font-size: clamp(76px, 8.6vw, 148px);
+    font-weight: 900;
+    font-stretch: 78%;
+    line-height: 1;
+}
+
+/* ---------- Componentes ---------- */
+.blocks {
+    height: min(400px, 48vh);
+}
+
+.blocks__frame {
+    position: relative;
+    height: 100%;
+    margin: 0 auto;
+    outline: 5px solid var(--color-foreground);
+    outline-offset: 14px;
+    transition: width 700ms var(--ease);
+}
+
+.blocks i {
+    position: absolute;
+    background: var(--color-foreground);
+    transition: all 700ms var(--ease);
+}
+
+.blocks i:nth-child(2) {
+    background: var(--color-plate);
+}
+
+.blocks i:nth-child(3),
+.blocks i:nth-child(6) {
+    background: var(--color-accent);
+}
+
+@media (max-width: 900px) {
+    .experience__wall {
+        gap: 20vh;
+    }
+
+    .poster__body {
+        grid-template-columns: 1fr;
+    }
+
+    /* La ilustración va primero: abajo del texto la taparía enseguida el afiche que sigue. */
+    .poster__visual {
+        order: -1;
+    }
+
+    .poster__visual > * {
+        max-height: 300px;
+    }
+
+    .blocks {
+        height: 240px;
+        padding: 14px;
+    }
+
+    .score {
+        max-width: 360px;
+        margin: 0 auto;
+    }
+
+    .score strong {
+        font-size: 92px;
+    }
+}

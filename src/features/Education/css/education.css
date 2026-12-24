@@ -1,0 +1,126 @@
+.education {
+    position: relative;
+    z-index: var(--z-paper);
+    padding: clamp(40px, 5vw, 80px) var(--gutter) clamp(40px, 6vw, 100px);
+}
+
+.education__title {
+    margin-bottom: clamp(32px, 4.4vw, 72px);
+}
+
+.education__list {
+    border-bottom: var(--rule);
+}
+
+.education__list li {
+    --button-ink: var(--color-foreground);
+    --button-ink-fg: var(--color-background);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-8);
+    margin: 0 calc(var(--gutter) * -1);
+    padding: clamp(14px, 1.5vw, 24px) var(--gutter);
+}
+
+.education__list li::after {
+    content: '';
+    position: absolute;
+    inset: 0 var(--gutter) auto;
+    border-top: var(--rule);
+}
+
+.education__list h3 {
+    font-size: clamp(30px, 4.6vw, 80px);
+    font-weight: 800;
+    font-stretch: 68%;
+    line-height: 1;
+}
+
+.education__list p {
+    font-size: var(--size-lg);
+    font-weight: 500;
+}
+
+.education__list strong {
+    margin-right: 0.8em;
+    font-weight: 800;
+}
+
+/* ---------- Cintas ---------- */
+.tapes {
+    position: relative;
+    height: clamp(230px, 27vw, 430px);
+    margin: clamp(32px, 4vw, 72px) calc(var(--gutter) * -1) 0;
+    /* Las cintas son más anchas que la pantalla y van inclinadas. */
+    overflow-x: clip;
+}
+
+.tapes__tape {
+    position: absolute;
+    left: -3%;
+    top: 50%;
+    width: 106%;
+    overflow: hidden;
+    background: var(--rojo-500);
+    color: var(--tinta-900);
+    transform: translateY(-98%) rotate(-3.6deg);
+}
+
+.tapes__tape + .tapes__tape {
+    background: var(--papel);
+    transform: translateY(6%) rotate(3deg);
+}
+
+.tapes p {
+    display: flex;
+    width: max-content;
+    padding: 0.16em 5vw 0.2em;
+    font-size: clamp(42px, 5.4vw, 92px);
+    font-weight: 900;
+    font-stretch: 80%;
+    line-height: 1;
+    white-space: nowrap;
+    will-change: transform;
+}
+
+.tapes span {
+    display: flex;
+    align-items: baseline;
+    gap: 0.22em;
+}
+
+.tapes span + span::before {
+    content: '';
+    align-self: center;
+    width: 0.3em;
+    height: 0.3em;
+    margin: 0.08em 0.24em 0 0.42em;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.tapes small {
+    font-size: 0.34em;
+    font-weight: 700;
+    font-stretch: 100%;
+}
+
+/* Sin movimiento, los cursos se leen en renglones. */
+[data-motion='off'] .tapes {
+    height: auto;
+}
+
+[data-motion='off'] .tapes__tape {
+    position: static;
+    width: auto;
+    transform: none;
+}
+
+[data-motion='off'] .tapes p {
+    flex-wrap: wrap;
+    width: auto;
+    padding: 0.3em var(--gutter);
+    font-size: clamp(24px, 2.6vw, 44px);
+}

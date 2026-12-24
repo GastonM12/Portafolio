@@ -1,0 +1,299 @@
+.chat {
+    position: fixed;
+    right: clamp(12px, 2.2vw, 32px);
+    bottom: clamp(12px, 2.2vw, 32px);
+    z-index: var(--z-chat);
+    font-size: 18px;
+}
+
+/* ---------- Calco de oferta ---------- */
+.chat__sticker {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 128px;
+    height: 128px;
+    color: var(--tinta-900);
+    font-weight: 900;
+    font-stretch: 76%;
+    line-height: 1;
+}
+
+.chat__sticker svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+}
+
+/* Borde de papel, como un calco troquelado. */
+.chat__sticker polygon {
+    fill: var(--rojo-500);
+    stroke: var(--papel);
+    stroke-width: 6;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    transition: fill var(--time-micro) linear;
+}
+
+.chat__sticker.is-ink {
+    color: var(--papel);
+}
+
+.chat__sticker.is-ink polygon {
+    fill: var(--tinta-900);
+}
+
+.chat__sticker span {
+    position: relative;
+}
+
+.chat__sticker .is-short {
+    font-size: 1.6em;
+}
+
+.chat__sticker .chat__mark {
+    display: none;
+    font-size: 42px;
+}
+
+/* ---------- Hoja ---------- */
+.chat__panel {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    width: min(420px, 100vw - 24px);
+    height: min(620px, 100dvh - var(--strip-height) - 32px);
+    background: var(--papel);
+    color: var(--tinta-900);
+    outline: var(--line) solid var(--tinta-900);
+    outline-offset: -2px;
+    /* Borde de papel, como el calco: lo separa de las hojas oscuras. */
+    box-shadow: 0 0 0 3px var(--papel);
+    --ring: var(--tinta-900);
+}
+
+.chat__panel > header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    background: var(--tinta-900);
+    color: var(--papel);
+    --ring: var(--papel);
+}
+
+.chat__panel h2 {
+    font-size: 27px;
+    font-weight: 900;
+    font-stretch: 74%;
+    line-height: 1.05;
+}
+
+.chat__panel header p {
+    margin-top: 2px;
+    font-size: var(--size-sm);
+}
+
+.chat__panel header button {
+    min-width: 44px;
+    height: 44px;
+    margin: -8px -4px 0 0;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--rojo-500);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+}
+
+.chat__log {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.chat__msg {
+    align-self: flex-start;
+    max-width: 88%;
+    padding: var(--space-3) var(--space-4);
+    background: var(--celeste-100);
+    font-size: 16px;
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+}
+
+.chat__msg.is-mine {
+    align-self: flex-end;
+    background: var(--tinta-900);
+    color: var(--papel);
+}
+
+.chat__msg p + p {
+    margin-top: 0.5em;
+}
+
+.chat__msg .is-bullet {
+    padding-left: 1em;
+    text-indent: -1em;
+}
+
+.chat__msg .is-bullet::before {
+    content: '';
+    display: inline-block;
+    width: 0.45em;
+    height: 0.45em;
+    margin-right: 0.55em;
+    border-radius: 50%;
+    background: var(--rojo-600);
+    vertical-align: 0.1em;
+}
+
+.chat__wa {
+    display: inline-block;
+    margin-top: var(--space-2);
+    padding: 6px 0;
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-color: var(--rojo-600);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+}
+
+/* Tres puntos de trama que crecen y se achican. */
+.chat__typing {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 46px;
+}
+
+.chat__typing i {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--tinta-900);
+    animation: ink-dot 900ms ease-in-out infinite;
+}
+
+.chat__typing i:nth-of-type(2) {
+    animation-delay: 140ms;
+}
+
+.chat__typing i:nth-of-type(3) {
+    animation-delay: 280ms;
+}
+
+@keyframes ink-dot {
+    0%,
+    100% {
+        transform: scale(0.25);
+    }
+    45% {
+        transform: scale(1);
+    }
+}
+
+[data-motion='off'] .chat__typing i {
+    animation: none;
+    transform: scale(0.6);
+}
+
+.chat__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0 var(--space-5) var(--space-4);
+}
+
+.chat__chips button {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-sticker);
+    box-shadow: inset 0 0 0 var(--line) var(--tinta-900);
+    font-size: var(--size-sm);
+    font-weight: 700;
+    transition:
+        background-color var(--time-micro) linear,
+        scale var(--time-micro) var(--ease);
+}
+
+.chat__chips button:active {
+    scale: 0.96;
+}
+
+@media (hover: hover) {
+    .chat__chips button:hover {
+        background: var(--celeste-300);
+    }
+}
+
+.chat__panel form {
+    display: flex;
+    border-top: var(--line) solid var(--tinta-900);
+}
+
+.chat__panel input {
+    flex: 1;
+    min-width: 0;
+    height: 58px;
+    padding: 0 var(--space-5);
+    border: 0;
+    background: transparent;
+    font-size: 16px;
+    outline-offset: -5px;
+}
+
+.chat__panel input::placeholder {
+    color: var(--gris-600);
+    opacity: 1;
+}
+
+.chat__panel form .button {
+    height: 58px;
+}
+
+.chat__panel form .button:disabled {
+    --button-bg: var(--gris-100);
+    --button-fg: var(--gris-600);
+    cursor: not-allowed;
+}
+
+.chat__panel form .button:disabled::before {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .chat {
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .chat__sticker {
+        width: 72px;
+        height: 72px;
+    }
+
+    .chat__sticker span:not(.chat__mark) {
+        display: none;
+    }
+
+    .chat__sticker .chat__mark {
+        display: block;
+    }
+
+    .chat__panel {
+        position: fixed;
+        inset: auto 0 0;
+        width: 100%;
+        height: min(86dvh, 680px);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
