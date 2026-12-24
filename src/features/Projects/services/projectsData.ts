@@ -18,6 +18,8 @@ export interface Project {
     tags: string[];
     links: { label: string; url: string }[];
     image: string;
+    /** Qué parte del ancho importa al recortar la captura: 0 izquierda, 1 derecha. Sin dato, el centro. */
+    focus?: number;
     kind: string;
 }
 
@@ -34,6 +36,7 @@ export const getProjectsData = (lang: Language = 'es'): Project[] => [
             { label: "Backend Repo", url: "https://github.com/GastonM12/pin-mundosE" }
         ],
         image: mundosEImage,
+        focus: 0.1,
         kind: lang === 'en' ? "Education Platform" : "Plataforma Educativa"
     },
     {
@@ -87,6 +90,7 @@ export const getProjectsData = (lang: Language = 'es'): Project[] => [
             { label: lang === 'en' ? "View Code" : "Ver Código", url: "https://github.com/GastonM12/Ecommerce" }
         ],
         image: ecommerceImage,
+        focus: 0,
         kind: "Full Stack"
     },
     {
@@ -100,6 +104,7 @@ export const getProjectsData = (lang: Language = 'es'): Project[] => [
             { label: lang === 'en' ? "View Code" : "Ver Código", url: "https://github.com/GastonM12/Barberia" }
         ],
         image: barberiaImage,
+        focus: 0.8,
         kind: lang === 'en' ? "Web Design" : "Diseño Web"
     },
     {
@@ -139,6 +144,7 @@ export const getProjectsData = (lang: Language = 'es'): Project[] => [
             { label: lang === 'en' ? "View Code" : "Ver Código", url: "https://github.com/GastonM12/ScaleLink" }
         ],
         image: scaleLinkImage,
+        focus: 0.4,
         kind: "SaaS Platform"
     },
     {

@@ -30,7 +30,7 @@ export const Workflow: React.FC = () => {
                 io.disconnect();
                 host.current!.append(canvas);
                 try {
-                    print.current = new HalftonePrint(canvas, [image], () => canvas.classList.add('is-ready'));
+                    print.current = new HalftonePrint(canvas, [image], () => canvas.classList.add('is-ready'), [0]);
                 } catch {
                     canvas.remove();
                     return;

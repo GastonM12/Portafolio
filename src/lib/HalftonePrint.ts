@@ -19,25 +19,25 @@ precision highp float;
 in vec2 vUv;
 out vec4 frag;
 uniform sampler2D uA, uB;
-uniform vec2 uRes, uSizeA, uSizeB, uFrom;
+uniform vec2 uRes, uSizeA, uSizeB, uFrom, uFocus;
 uniform float uT, uCell, uSharp, uTop;
 uniform vec3 uLoupe;
 
 const vec3 INKS[4] = vec3[4](vec3(.0, .66, .93), vec3(.93, .05, .5), vec3(1., .93, .05), vec3(.06, .08, .11));
 const float ANGLES[4] = float[4](.262, 1.309, .0, .785);
 
-// Encuadra la imagen como object-fit: cover, alineada arriba si uTop vale 1.
-vec2 cover(vec2 uv, vec2 s) {
+// Encuadra la imagen como object-fit: cover, con el foco horizontal pedido y alineada arriba si uTop vale 1.
+vec2 cover(vec2 uv, vec2 s, float focus) {
     float a = uRes.x / uRes.y, b = s.x / s.y;
     vec2 k = a > b ? vec2(1., b / a) : vec2(a / b, 1.);
-    vec2 o = vec2(.5, mix(.5, 0., uTop));
+    vec2 o = vec2(focus, mix(.5, 0., uTop));
     return (uv - o) * k + o;
 }
 
 vec3 sharp(vec2 uv) {
-    vec3 a = texture(uA, cover(uv, uSizeA)).rgb;
+    vec3 a = texture(uA, cover(uv, uSizeA, uFocus.x)).rgb;
     if (uT <= 0.) return a;
-    vec3 b = texture(uB, cover(uv, uSizeB)).rgb;
+    vec3 b = texture(uB, cover(uv, uSizeB, uFocus.y)).rgb;
     float cell = uRes.x / 46.;
     vec2 g = uv * uRes / cell;
     g.x += mod(floor(g.y), 2.) * .5;
@@ -60,7 +60,7 @@ vec3 print(vec2 px, float cell) {
         mat2 r = mat2(c, -s, s, c);
         vec2 g = r * px / cell;
         vec2 center = transpose(r) * (floor(g) + .5) * cell;
-        vec2 uv = cover(clamp(center / uRes, 0., 1.), size);
+        vec2 uv = cover(clamp(center / uRes, 0., 1.), size, second ? uFocus.y : uFocus.x);
         vec3 rgb = second ? textureLod(uB, uv, lod).rgb : textureLod(uA, uv, lod).rgb;
         float K = 1. - max(rgb.r, max(rgb.g, rgb.b));
         float v = k == 3 ? K : (1. - rgb[k] - K) / max(1. - K, .001);
@@ -117,6 +117,8 @@ export class HalftonePrint {
         private canvas: HTMLCanvasElement,
         sources: string[],
         private onReady?: (i: number) => void,
+        /** Qué parte del ancho importa al recortar cada imagen: 0 izquierda, 1 derecha. */
+        private focus: (number | undefined)[] = [],
     ) {
         const gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
         if (!gl) throw new Error('WebGL2 no disponible');
@@ -152,8 +154,10 @@ export class HalftonePrint {
 
     draw(s: PrintState) {
         const { gl, prog } = this;
-        const a = this.plates[s.from] ?? this.plates[s.to];
-        const b = this.plates[s.to] ?? a;
+        const from = this.plates[s.from] ? s.from : s.to;
+        const to = this.plates[s.to] ? s.to : from;
+        const a = this.plates[from];
+        const b = this.plates[to];
         if (!a || !b) return false;
         const { width, height, clientWidth } = this.canvas;
         gl.useProgram(prog.program);
@@ -166,6 +170,7 @@ export class HalftonePrint {
         prog.set('uRes', width, height);
         prog.set('uSizeA', a.w, a.h);
         prog.set('uSizeB', b.w, b.h);
+        prog.set('uFocus', this.focus[from] ?? 0.5, this.focus[to] ?? 0.5);
         prog.set('uT', s.t);
         prog.set('uFrom', s.origin?.x ?? 0, s.origin?.y ?? 0.5);
         prog.set('uCell', (s.cell ?? 0.01) * width);

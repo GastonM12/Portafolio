@@ -31,10 +31,15 @@ export const Stage: React.FC<Props> = ({ projects, active, originY, alt }) => {
                 io.disconnect();
                 host.current!.append(canvas);
                 try {
-                    print.current = new HalftonePrint(canvas, projects.map((p) => p.image), (i) => {
-                        run.current.dirty = true;
-                        if (i === run.current.to) setLive(true);
-                    });
+                    print.current = new HalftonePrint(
+                        canvas,
+                        projects.map((p) => p.image),
+                        (i) => {
+                            run.current.dirty = true;
+                            if (i === run.current.to) setLive(true);
+                        },
+                        projects.map((p) => p.focus),
+                    );
                 } catch {
                     canvas.remove();
                     return;
@@ -99,7 +104,13 @@ export const Stage: React.FC<Props> = ({ projects, active, originY, alt }) => {
 
     return (
         <div ref={host} className={`stage ${live ? 'is-live' : ''}`}>
-            <img src={projects[active].image} alt={alt} loading="lazy" decoding="async" />
+            <img
+                src={projects[active].image}
+                alt={alt}
+                style={{ objectPosition: `${(projects[active].focus ?? 0.5) * 100}% 0` }}
+                loading="lazy"
+                decoding="async"
+            />
         </div>
     );
 };

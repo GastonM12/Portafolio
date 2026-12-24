@@ -38,7 +38,15 @@ export const ProjectAccordion: React.FC<{ projects: Project[] }> = ({ projects }
                                     transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                                 >
                                     <p className="folds__kind">{p.kind}</p>
-                                    <img className="printed" src={p.image} alt={`${t.projects.shot} ${p.title}`} width="1400" height="780" loading="lazy" />
+                                    <img
+                                        className="printed"
+                                        src={p.image}
+                                        alt={`${t.projects.shot} ${p.title}`}
+                                        style={{ objectPosition: `${(p.focus ?? 0.5) * 100}% 0` }}
+                                        width="1600"
+                                        height="900"
+                                        loading="lazy"
+                                    />
                                     <ProjectInfo project={p} />
                                 </m.div>
                             )}

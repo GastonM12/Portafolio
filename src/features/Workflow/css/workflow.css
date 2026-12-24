@@ -44,7 +44,7 @@
 
 .workflow__plate img {
     object-fit: cover;
-    object-position: 50% 0;
+    object-position: 0 0;
 }
 
 .workflow__plate canvas {

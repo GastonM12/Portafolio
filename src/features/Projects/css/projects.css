@@ -70,7 +70,7 @@
 
 .stage {
     position: relative;
-    aspect-ratio: 16 / 9.8;
+    aspect-ratio: 16 / 9;
     background: var(--papel);
     overflow: hidden;
 }
@@ -85,7 +85,6 @@
 
 .stage img {
     object-fit: cover;
-    object-position: 50% 0;
 }
 
 .stage canvas {
@@ -177,7 +176,6 @@
     height: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    object-position: 50% 0;
 }
 
 .folds .project {
