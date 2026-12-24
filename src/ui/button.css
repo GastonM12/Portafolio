@@ -122,8 +122,10 @@
     position: absolute;
     display: block;
     padding: var(--space-2) var(--space-3);
-    background: var(--color-action);
-    color: var(--color-on-action);
+    background: var(--tinta-900);
+    color: var(--papel);
+    /* Borde de papel, como un calco troquelado. */
+    box-shadow: 0 0 0 3px var(--papel);
     border-radius: var(--radius-sticker);
     font-size: var(--size-xs);
     font-weight: 800;

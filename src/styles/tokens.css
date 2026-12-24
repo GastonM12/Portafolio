@@ -3,8 +3,18 @@
    ========================================================================== */
 :root {
     --celeste-100: #dcedfb;
+    --celeste-200: #cfe8fb;
     --celeste-300: #a9d4f5;
+    --celeste-400: #7fb9e6;
+    --celeste-700: #2b5273;
     --celeste-800: #1d3a52;
+    --gris-100: #dfe8ef;
+    --gris-200: #bdd5e6;
+    --gris-300: #a9bccb;
+    --gris-400: #8c9aa6;
+    --gris-600: #55636f;
+    --gris-700: #3f4f5e;
+    --gris-800: #2b3b4a;
     --tinta-700: #22303d;
     --tinta-800: #17212c;
     --tinta-900: #0e141b;
@@ -13,6 +23,7 @@
     --rojo-500: #ff4b26;
     --rojo-600: #dc2b08;
     --papel: #f6fafd;
+    --blanco: #ffffff;
 
     --space-1: 4px;
     --space-2: 8px;
@@ -67,7 +78,7 @@
 .sheet--celeste {
     --color-background: var(--celeste-300);
     --color-foreground: var(--tinta-900);
-    --color-muted: #2b3b4a;
+    --color-muted: var(--gris-800);
     --color-unprinted: rgb(14 20 27 / 0.17);
     --color-accent: var(--rojo-600);
     --color-plate: var(--rojo-500);
@@ -85,15 +96,15 @@
     /* Los puntos del retrato */
     --dots-ink: var(--tinta-900);
     --dots-red: var(--rojo-600);
-    --dots-shirt: #ffffff;
-    --dots-paper: #ffffff;
-    --dots-paper-alt: #7fb9e6;
+    --dots-shirt: var(--blanco);
+    --dots-paper: var(--blanco);
+    --dots-paper-alt: var(--celeste-400);
 }
 
 [data-theme='dark'] {
-    --color-background: #0d131a;
+    --color-background: var(--tinta-900);
     --color-foreground: var(--celeste-100);
-    --color-muted: #a9bccb;
+    --color-muted: var(--gris-300);
     --color-unprinted: rgb(220 237 251 / 0.2);
     --color-accent: var(--rojo-500);
     --color-plate: var(--rojo-600);
@@ -103,17 +114,17 @@
     --color-on-strip: var(--tinta-900);
     --color-wall: var(--tinta-950);
 
-    --dots-ink: #cfe8fb;
+    --dots-ink: var(--celeste-200);
     --dots-red: var(--rojo-500);
-    --dots-shirt: #cfe8fb;
-    --dots-paper: #2b5273;
-    --dots-paper-alt: #22303d;
+    --dots-shirt: var(--celeste-200);
+    --dots-paper: var(--celeste-700);
+    --dots-paper-alt: var(--tinta-700);
 }
 
 .sheet--wall {
     --color-background: var(--color-wall);
     --color-foreground: var(--celeste-100);
-    --color-muted: #a9bccb;
+    --color-muted: var(--gris-300);
     --color-unprinted: rgb(220 237 251 / 0.2);
     --color-accent: var(--rojo-500);
     --color-plate: var(--rojo-600);
@@ -133,7 +144,7 @@
 .sheet--paper {
     --color-background: var(--papel);
     --color-foreground: var(--tinta-900);
-    --color-muted: #3f4f5e;
+    --color-muted: var(--gris-700);
     --color-unprinted: rgb(14 20 27 / 0.15);
     --color-accent: var(--rojo-600);
     --color-plate: var(--celeste-300);
@@ -142,8 +153,28 @@
 .sheet--deep {
     --color-background: var(--celeste-800);
     --color-foreground: var(--celeste-100);
-    --color-muted: #bdd5e6;
+    --color-muted: var(--gris-200);
     --color-accent: var(--celeste-300);
+    --color-plate: var(--rojo-500);
+}
+
+/* En oscuro las secciones también cambian de papel. Los afiches de la
+   trayectoria no: son impresos de color pegados en la pared. */
+[data-theme='dark'] main > .sheet--paper {
+    --color-background: var(--tinta-800);
+    --color-foreground: var(--celeste-100);
+    --color-muted: var(--gris-300);
+    --color-unprinted: rgb(220 237 251 / 0.2);
+    --color-accent: var(--rojo-500);
+    --color-plate: var(--celeste-700);
+}
+
+[data-theme='dark'] main > .sheet--celeste {
+    --color-background: var(--celeste-800);
+    --color-foreground: var(--celeste-100);
+    --color-muted: var(--gris-200);
+    --color-unprinted: rgb(220 237 251 / 0.22);
+    --color-accent: var(--rojo-500);
     --color-plate: var(--rojo-500);
 }
 

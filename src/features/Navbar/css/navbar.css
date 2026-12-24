@@ -180,6 +180,10 @@
         gap: var(--space-3);
     }
 
+    .strip__name {
+        font-stretch: 100%;
+    }
+
     .strip__tools {
         gap: var(--space-3);
     }

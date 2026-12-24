@@ -1,67 +1,36 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
+import { useCopy } from '../../../content/copy';
 import { Message } from '../models';
 import { generateAIResponse } from '../services/chatService';
 
+let count = 0;
+const nextId = () => String(++count);
+
 export const useChatBot = () => {
-    const [isOpen, setIsOpen] = useState(false);
-    const [messages, setMessages] = useState<Message[]>([
-        { id: '1', role: 'assistant', text: '¡Hola! Soy el asistente virtual de Gaston. ¿Tienes alguna pregunta sobre su experiencia o stack tecnológico?' }
-    ]);
-    const [input, setInput] = useState('');
+    const { t } = useCopy();
+    const [messages, setMessages] = useState<Message[]>([]);
     const [isLoading, setIsLoading] = useState(false);
-    const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    };
-
-    useEffect(() => {
-        if (isOpen) {
-            scrollToBottom();
-        }
-    }, [messages, isOpen]);
-
-    const handleSend = async () => {
-        if (!input.trim() || isLoading) return;
-
-        const userText = input;
-        const userMessage: Message = { id: Date.now().toString(), role: 'user', text: userText };
-
-        setMessages(prev => [...prev, userMessage]);
-        setInput('');
+    const send = async (raw: string) => {
+        const text = raw.trim();
+        if (!text || isLoading) return;
+        const question: Message = { id: nextId(), role: 'user', text };
+        const history = messages.filter((msg) => !msg.failed);
+        setMessages((list) => [...list, question]);
         setIsLoading(true);
-
         try {
-            const aiText = await generateAIResponse(messages, userText);
-            setMessages(prev => [...prev, { id: (Date.now() + 1).toString(), role: 'assistant', text: aiText }]);
+            const answer = await generateAIResponse(history, text);
+            setMessages((list) => [...list, { id: nextId(), role: 'assistant', text: answer }]);
         } catch (error) {
-            setMessages(prev => [...prev, { id: (Date.now() + 1).toString(), role: 'assistant', text: "Hubo un error al conectar con la IA. Por favor intenta más tarde." }]);
+            console.error('Chat:', error);
+            setMessages((list) => [
+                ...list.map((msg) => (msg === question ? { ...msg, failed: true } : msg)),
+                { id: nextId(), role: 'assistant', text: t.chat.error, failed: true },
+            ]);
         } finally {
             setIsLoading(false);
         }
     };
 
-    const handleKeyPress = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            handleSend();
-        }
-    };
-
-    const handleChipClick = (chip: string) => {
-        setInput(chip);
-    };
-
-    return {
-        isOpen,
-        setIsOpen,
-        messages,
-        input,
-        setInput,
-        isLoading,
-        messagesEndRef,
-        handleSend,
-        handleKeyPress,
-        handleChipClick
-    };
+    return { messages, isLoading, send };
 };

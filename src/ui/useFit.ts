@@ -6,10 +6,14 @@ let probe: HTMLSpanElement | null = null;
 /** Ancho de un texto, en em, para un ancho de letra dado. */
 export const measure = (text: string, stretch: number, weight = 900) => {
     if (!probe) {
+        // La caja mide cero y recorta: a 100 px un texto largo le ensancharía la página al teléfono.
+        const box = document.createElement('div');
+        box.setAttribute('aria-hidden', 'true');
+        box.style.cssText = 'position:absolute;top:0;left:0;width:0;height:0;overflow:hidden;visibility:hidden;contain:strict';
         probe = document.createElement('span');
-        probe.setAttribute('aria-hidden', 'true');
-        probe.style.cssText = 'position:absolute;top:0;left:0;visibility:hidden;white-space:pre;font-size:100px;contain:layout paint;pointer-events:none';
-        document.body.append(probe);
+        probe.style.cssText = 'position:absolute;white-space:pre;font-size:100px';
+        box.append(probe);
+        document.body.append(box);
     }
     probe.style.fontWeight = String(weight);
     probe.style.fontStretch = `${stretch}%`;

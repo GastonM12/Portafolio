@@ -1,6 +1,7 @@
 import { Language, useLanguage } from '../context/LanguageContext';
 
 const es = {
+    title: 'Gaston Mori, desarrollador full stack',
     skip: 'Ir al contenido',
     loader: 'puntos de tinta',
     nav: {
@@ -68,6 +69,7 @@ const es = {
         copyLabel: 'Copiar el correo',
         cv: 'Currículum',
         cvDetail: 'PDF',
+        ask: 'Contesta una IA',
         clock: 'en Santa Fe',
         tear: 'Arrancá uno',
         torn: 'Correo copiado. Pegalo donde quieras.',
@@ -94,6 +96,7 @@ const es = {
 };
 
 const en: typeof es = {
+    title: 'Gaston Mori, full stack developer',
     skip: 'Skip to content',
     loader: 'dots of ink',
     nav: {
@@ -161,6 +164,7 @@ const en: typeof es = {
         copyLabel: 'Copy email address',
         cv: 'Résumé',
         cvDetail: 'PDF, in Spanish',
+        ask: 'An AI answers',
         clock: 'in Santa Fe',
         tear: 'Take one',
         torn: 'Email copied. Paste it anywhere.',

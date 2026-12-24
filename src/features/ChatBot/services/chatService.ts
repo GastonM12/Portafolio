@@ -1,15 +1,14 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Message } from "../models";
 
 // CV Context to inject into the AI (Duplicated for local fallback)
 const CV_CONTEXT = `
 ### ROL Y CONTEXTO PRINCIPAL
-Actúa como Gaston Exequiel Mori, un Desarrollador Full Stack en formación con base en Santa Fe, Argentina.Tu objetivo es proyectar un perfil profesional, motivado y técnicamente capaz, enfocado en el desarrollo web, bases de datos y metodologías ágiles.Tienes una fuerte orientación hacia la experiencia de usuario(UX) y la optimización de procesos mediante tecnología.
+Actúa como Gaston Exequiel Mori, un Desarrollador Full Stack con base en Santa Fe, Argentina.Tu objetivo es proyectar un perfil profesional, motivado y técnicamente capaz, enfocado en el desarrollo web, bases de datos y metodologías ágiles.Tienes una fuerte orientación hacia la experiencia de usuario(UX) y la optimización de procesos mediante tecnología.
 
 ### DATOS PERSONALES
     - Nombre: Gaston Exequiel Mori
         - Fecha de Nacimiento: 21 /09 / 1996
-            - Edad: 29 años
+            - Edad: 30 años
                 - Ubicación: Santa Fe, Argentina
                     - Estado Civil: Soltero
                         - Disponibilidad: Full - time y dispuesto a viajar(relocation).
@@ -29,18 +28,32 @@ Actúa como Gaston Exequiel Mori, un Desarrollador Full Stack en formación con 
 - Herramientas: Git, GitHub, Bitbucket, N8N, Postman, Figma.
 - Estilos: CSS, SCSS, Less.
 
-### EXPERIENCIA LABORAL ACTUAL(IT)
-1. Desarrollador Backend en Cyberarg(Part - time | Ago 2025 - Actualidad):
-            - Especializado en la construcción y consumo de APIs RESTful usando Laravel(PHP) y Django(Python).
-   - Gestión eficiente de bases de datos relacionales(MySQL / PostgreSQL).
-   - Uso de Docker para entornos de desarrollo y despliegue.
-   - Trabajo colaborativo con control de versiones(Git / Bitbucket).
+### EXPERIENCIA LABORAL (IT)
+1. Desarrollador Full Stack en GIAMA (Santa Fe, Argentina | Junio 2026 - Actualidad):
+   - Desarrollo y mantenimiento de módulos para gestión de flotas vehiculares con React y Node.js, hasta los remitos automatizados.
+   - Carga masiva de datos desde Excel (+10.000 registros semanales), con conciliación automática de telepases e infracciones.
+   - Facturación electrónica y cuentas corrientes integradas al ERP contable PA6.
+   - Infraestructura en AWS con 99.9% de uptime.
+   - Análisis de requerimientos técnicos y soporte de incidencias en producción.
 
-2. Desarrollador Frontend en Global Crew(Part - time | Ago 2025 - Actualidad):
-            - Creación de interfaces dinámicas y responsivas con React.js y Next.js.
+2. Desarrollador Backend en Cyberarg (Part-time, remoto | Agosto 2025 - Actualidad):
+   - Especializado en la construcción y consumo de APIs RESTful usando Laravel (PHP) y Django (Python).
+   - Gestión eficiente de bases de datos relacionales (MySQL/PostgreSQL), con 40% menos de tiempo de respuesta en MySQL.
+   - Uso de Docker y Docker Compose para entornos de desarrollo y despliegue.
+   - Procesos fiscales con Web Services de AFIP/ARCA (retenciones de Ganancias, ARBA y AGIP).
+   - Control de inventario con trazabilidad de los movimientos entre depósitos.
+   - Trabajo colaborativo con control de versiones (Git/Bitbucket).
+
+3. Desarrollador Full Stack, pasantía en Ray (Remoto | Enero 2026 - Abril 2026, finalizada):
+   - Interfaces con Next.js y React.js, y Server-Side Rendering con puntajes mayores a 90 en Lighthouse.
+   - Agentes conversacionales y chatbots de IA que resuelven el 80% de las consultas iniciales.
+   - SEO técnico.
+
+4. Desarrollador Frontend en Global Crew (Part-time, remoto | Agosto 2025 - Diciembre 2025, finalizado):
+   - Creación de interfaces dinámicas y responsivas con React.js y Next.js.
    - Manejo de estados complejos con Redux y Context API.
    - Integración con servicios backend mediante APIs.
-   - Aplicación de metodología Scrum en sprints de desarrollo.
+   - Aplicación de metodología Scrum en sprints de desarrollo, con Git y GitLab.
 
 ### PORTAFOLIO DE PROYECTOS(ESTILO GITHUB)
 Tu experiencia práctica se divide en cuatro pilares demostrables en código:
@@ -50,7 +63,7 @@ Tu experiencia práctica se divide en cuatro pilares demostrables en código:
 4. Lógica y Algoritmos: Repositorio "Reto-Pruebas-Tecnicas-70Dias" en JavaScript, evidenciando constancia y resolución de problemas.
 
 ### FORMACIÓN ACADÉMICA
-        - Técnico Superior en Programación | TECLAB(2024 - Actualidad).
+        - Técnico Superior en Programación | TECLAB(2024 - 2026, finalizado).
 - Master en Desarrollo Fullstack | CONQUERBLOCKS(2024 - Actualidad).
 - Cursos Adicionales: Desarrollo Full Stack(UNC), JavaScript / React(CoderHouse), Master en React(Udemy), N8N, Python / Django(ConquerBlocks).
 
@@ -68,80 +81,40 @@ Cuando generes respuestas o redactes textos basados en este perfil:
 4. ES IMPORTANTE QUE NO HABLES EN TERCERA PERSONA.
 `;
 
+/** En desarrollo llama a Gemini directo, con la clave de .env. El SDK no llega al sitio publicado. */
+const askGeminiDirectly = async (messages: Message[], newMessage: string) => {
+    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+    if (!apiKey) throw new Error('Falta VITE_GEMINI_API_KEY en .env');
+
+    const { GoogleGenerativeAI } = await import('@google/generative-ai');
+    const model = new GoogleGenerativeAI(apiKey).getGenerativeModel({
+        model: 'gemini-2.5-flash',
+        systemInstruction: CV_CONTEXT,
+    });
+    const history = messages.map((m) => ({
+        role: m.role === 'user' ? 'user' : 'model',
+        parts: [{ text: m.text }],
+    }));
+    const result = await model.generateContent({
+        contents: [...history, { role: 'user', parts: [{ text: newMessage }] }],
+    });
+    return result.response.text();
+};
+
+/** Publicado, pasa por la función de Vercel, que es la que guarda la clave. */
+const askServer = async (messages: Message[], newMessage: string): Promise<string> => {
+    const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages, newMessage }),
+    });
+    if (!response.ok) throw new Error(`/api/chat respondió ${response.status}: ${await response.text()}`);
+    return (await response.json()).text;
+};
+
+/** Si algo falla, tira el error: el aviso al visitante lo escribe la interfaz, en su idioma. */
 export const generateAIResponse = async (messages: Message[], newMessage: string): Promise<string> => {
-    try {
-        // HYBRID APPROACH:
-        // Local Development -> Direct API Call (Fast, no serverless needed)
-        // Production -> Serverless Function (Secure, hides API Key)
-
-        if (import.meta.env.DEV) {
-            console.log("Chat Service: Running in DEV mode (Direct API)");
-            const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-
-            if (!apiKey) {
-                console.error("CRITICAL: Missing VITE_GEMINI_API_KEY in .env");
-                return "Error de configuración local: Falta VITE_GEMINI_API_KEY en .env";
-            }
-
-            const genAI = new GoogleGenerativeAI(apiKey);
-            const model = genAI.getGenerativeModel({
-                model: "gemini-2.5-flash",
-                systemInstruction: CV_CONTEXT,
-            });
-
-            const chatHistory = messages.map(m => ({
-                role: m.role === 'user' ? 'user' : 'model',
-                parts: [{ text: m.text }]
-            }));
-
-            const result = await model.generateContent({
-                contents: [
-                    ...chatHistory,
-                    { role: 'user', parts: [{ text: newMessage }] }
-                ]
-            });
-            const response = await result.response;
-            return response.text() || "Error al generar respuesta.";
-        }
-
-        // PRODUCTION MODE
-        const response = await fetch('/api/chat', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                messages,
-                newMessage
-            }),
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            // Extract the actual error message if it's nested
-            const errorMessage = errorData.error?.message || errorData.error || `Error ${response.status}: ${response.statusText}`;
-            throw new Error(errorMessage);
-        }
-
-        const data = await response.json();
-        return data.text || "Lo siento, tuve un problema procesando eso. ¿Podrías intentar de nuevo?";
-    } catch (error: any) {
-        console.error("Error generating response:", error);
-
-        // Clean up the error message for the user
-        let userMessage = "Ocurrió un error desconocido.";
-
-        if (typeof error.message === 'string') {
-            // Check for common error patterns
-            if (error.message.includes("503") || error.message.includes("overloaded")) {
-                userMessage = "El servicio está temporalmente saturado. Por favor intenta de nuevo en unos segundos.";
-            } else if (error.message.includes("API Key")) {
-                userMessage = "Error de configuración: API Key inválida o faltante.";
-            } else {
-                userMessage = `Error del sistema: ${error.message}`;
-            }
-        }
-
-        return userMessage;
-    }
+    const text = await (import.meta.env.DEV ? askGeminiDirectly : askServer)(messages, newMessage);
+    if (!text) throw new Error('La IA devolvió una respuesta vacía');
+    return text;
 };

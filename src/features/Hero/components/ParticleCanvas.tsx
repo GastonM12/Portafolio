@@ -24,25 +24,32 @@ export const ParticleCanvas: React.FC<Props> = ({ started, dark, word, onLoad })
         // El canvas se crea acá adentro para que cada montaje tenga su propio contexto WebGL.
         const canvas = document.createElement('canvas');
         host.current!.append(canvas);
+        // Sin WebGL (o si falla en el camino) queda la foto, y la página sigue igual.
+        const showPhoto = () => {
+            canvas.remove();
+            document.documentElement.classList.add('no-gl');
+            onLoad();
+        };
         let f: ParticleField;
         try {
             f = new ParticleField(canvas);
         } catch {
-            canvas.remove();
-            document.documentElement.classList.add('no-gl');
-            onLoad();
+            showPhoto();
             return;
         }
         field.current = f;
         let loaded = false;
         let alive = true;
         f.setDark(document.documentElement.dataset.theme === 'dark');
-        Promise.all([f.load(portrait), document.fonts.load('900 100px "Archivo Variable"')]).then(() => {
-            if (!alive) return;
-            f.setWord(host.current!.dataset.word!);
-            loaded = true;
-            onLoad();
-        });
+        Promise.all([f.load(portrait), document.fonts.load('900 100px "Archivo Variable"')])
+            .then(() => {
+                if (!alive) return;
+                writeWord();
+                loaded = true;
+                onLoad();
+            })
+            .catch(() => alive && showPhoto());
+        canvas.addEventListener('webglcontextlost', () => alive && showPhoto());
 
         let force = 0;
         const stop = onFrame((time) => {
@@ -64,17 +71,21 @@ export const ParticleCanvas: React.FC<Props> = ({ started, dark, word, onLoad })
             const wants = pointer.inside && !reduced ? 0.55 + clamp(pointer.speed / 30) * 0.75 : 0;
             force = lerp(force, wants, 0.09);
             f.draw({
-                time,
+                time: reduced ? 4000 : time,
                 scroll: scroll.y,
                 intro: reduced ? 1 : clamp((time - begin.current) / 2100),
                 morph,
+                papers: !reduced,
                 face: { x: face.left + face.width / 2, y: face.top + face.height / 2, w: face.width, h: face.height },
                 word: { x: target.left + target.width / 2, y: target.top + target.height / 2, w: target.width },
                 mouse: { x: pointer.x, y: pointer.y, nx: pointer.nx, ny: pointer.ny, force },
             });
         });
 
-        const ro = new ResizeObserver(() => f.resize());
+        const ro = new ResizeObserver(() => {
+            f.resize();
+            if (loaded) writeWord();
+        });
         ro.observe(canvas);
         const click = (e: PointerEvent) => {
             if (!reduced && !(e.target as Element).closest?.(CONTROLS)) f.click(e.clientX, e.clientY, performance.now());
@@ -91,8 +102,13 @@ export const ParticleCanvas: React.FC<Props> = ({ started, dark, word, onLoad })
         };
     }, []);
 
+    const writeWord = () => {
+        const width = document.getElementById('palabra')?.clientWidth;
+        if (width) field.current?.setWord(host.current!.dataset.word!, width);
+    };
+
     useEffect(() => {
-        document.fonts.load('900 100px "Archivo Variable"').then(() => field.current?.setWord(word));
+        document.fonts.load('900 100px "Archivo Variable"').then(writeWord);
     }, [word]);
 
     // En el mismo render que cambia el tema, para que la transición capture los puntos nuevos.

@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { useCopy } from './content/copy';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
+import { ChatBot } from './features/ChatBot';
+import { Contact, Footer } from './features/Contact';
 import { Education } from './features/Education';
 import { Experience } from './features/Experience';
 import { Hero, ParticleCanvas } from './features/Hero';
@@ -23,6 +25,7 @@ const Page: React.FC = () => {
     const [loaded, setLoaded] = useState(false);
     const [loader] = useState(() => !skipsLoader());
     const [torn, setTorn] = useState(false);
+    const [chat, setChat] = useState(false);
     const started = loaded && (torn || !loader);
 
     useEffect(() => {
@@ -33,6 +36,10 @@ const Page: React.FC = () => {
             stopMotion();
         };
     }, []);
+
+    useEffect(() => {
+        document.title = t.title;
+    }, [t]);
 
     return (
         <>
@@ -50,10 +57,10 @@ const Page: React.FC = () => {
                 <Stack />
                 <Workflow />
                 <Education />
-                <section id="contacto" style={{ height: '120vh', position: 'relative' }}>
-                    <div id="palabra" style={{ width: '80%', margin: '0 auto', height: '40vh' }} />
-                </section>
+                <Contact onAsk={() => setChat(true)} />
             </main>
+            <Footer />
+            <ChatBot open={chat} setOpen={setChat} />
         </>
     );
 };

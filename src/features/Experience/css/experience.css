@@ -300,6 +300,11 @@
         grid-template-columns: 1fr;
     }
 
+    /* La ilustración va primero: abajo del texto la taparía enseguida el afiche que sigue. */
+    .poster__visual {
+        order: -1;
+    }
+
     .poster__visual > * {
         max-height: 300px;
     }

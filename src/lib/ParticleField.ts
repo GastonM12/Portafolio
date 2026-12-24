@@ -145,6 +145,8 @@ export interface FieldState {
     scroll: number;
     intro: number;
     morph: number;
+    /** Sin movimiento no hay papel picado: quieto, solo taparía el texto. */
+    papers: boolean;
     face: { x: number; y: number; w: number; h: number };
     word: { x: number; y: number; w: number };
     mouse: { x: number; y: number; nx: number; ny: number; force: number };
@@ -216,10 +218,14 @@ export class ParticleField {
         gl.vertexAttribPointer(index, size, gl.FLOAT, false, 0, 0);
     }
 
-    /** Convierte una palabra en posiciones, muestreando el texto dibujado en un canvas 2D. */
-    setWord(text: string) {
+    /**
+     * Convierte una palabra en posiciones, muestreando el texto dibujado en un
+     * canvas 2D. `width` es el ancho en pantalla: los puntos miden unos 7 px.
+     */
+    setWord(text: string, width: number) {
         const W = 900;
         const H = 420;
+        this.wordStep = 1 / Math.round(Math.max(66, Math.min(200, width / 7)));
         const c = document.createElement('canvas');
         c.width = W;
         c.height = H;
@@ -293,7 +299,7 @@ export class ParticleField {
         prog.set('uScroll', s.scroll);
         prog.set('uIntro', s.intro);
         prog.set('uMorph', s.morph);
-        prog.set('uPapers', Math.min(240, Math.max(46, (this.w * this.h) / 6200)) / COUNT);
+        prog.set('uPapers', s.papers ? Math.min(240, Math.max(46, (this.w * this.h) / 6200)) / COUNT : -1);
         prog.set('uDark', this.dark ? 1 : 0);
         prog.set('uFace', s.face.x, s.face.y, s.face.w, s.face.h);
         prog.set('uWord', s.word.x, s.word.y, s.word.w);

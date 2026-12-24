@@ -25,7 +25,7 @@
 
 .hero__stage {
     /* En pantallas bajas y anchas el nombre se angosta para no taparse solo. */
-    --poster: min(100% - 2 * var(--gutter), (100svh - 320px) * 2.9);
+    --poster: min(100% - 2 * var(--gutter), (max(100svh, 600px) - 320px) * 2.9);
     position: relative;
     flex: 1;
 }
@@ -40,6 +40,8 @@
     line-height: 0.7;
     white-space: nowrap;
     user-select: none;
+    /* Las letras cambian de ancho en cada cuadro: que no recalcule el resto de la página. */
+    contain: layout style;
 }
 
 .word > span {

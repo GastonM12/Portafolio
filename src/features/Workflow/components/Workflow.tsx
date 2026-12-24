@@ -12,6 +12,7 @@ const SCREENS = [11, 26, 64, 150];
 /** Una captura que arranca como un manchón de puntos y termina siendo el producto. */
 export const Workflow: React.FC = () => {
     const { t, language } = useCopy();
+    const body = useRef<HTMLDivElement>(null);
     const host = useRef<HTMLDivElement>(null);
     const steps = useRef<HTMLOListElement>(null);
     const count = useRef<HTMLSpanElement>(null);
@@ -49,7 +50,7 @@ export const Workflow: React.FC = () => {
         };
     }, []);
 
-    useFrame(steps, () => {
+    useFrame(body, () => {
         const items = [...steps.current!.children].map((el) => el.getBoundingClientRect());
         const line = window.innerHeight * 0.62;
         const active = clamp(items.filter((r) => r.top < line).length - 1, 0, items.length - 1);
@@ -75,7 +76,7 @@ export const Workflow: React.FC = () => {
         <section id="proceso" className="workflow sheet--celeste">
             <Edge />
             <h2 className="workflow__title">{t.workflow.title}</h2>
-            <div className="workflow__body">
+            <div ref={body} className="workflow__body">
                 <figure className="workflow__print">
                     <div ref={host} className="workflow__plate">
                         <img src={image} alt={t.workflow.alt} width="1400" height="699" loading="lazy" />

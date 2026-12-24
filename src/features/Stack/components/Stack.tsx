@@ -15,11 +15,20 @@ export const Stack: React.FC = () => {
     const [mode, setMode] = useState<'wait' | 'pile' | 'list'>(reduced ? 'list' : 'wait');
     const [group, setGroup] = useState<StackGroup | null>(null);
 
-    // La física se baja recién cuando la sección se ve, y ahí caen los calcos.
+    // La física se baja un poco antes de llegar, y los calcos caen cuando la sección se ve.
     useEffect(() => {
         if (reduced) return;
         let alive = true;
         let ro: ResizeObserver | undefined;
+        const near = new IntersectionObserver(
+            ([e]) => {
+                if (!e.isIntersecting) return;
+                near.disconnect();
+                import('./Pile').catch(() => {});
+            },
+            { rootMargin: '120% 0px' },
+        );
+        near.observe(box.current!);
         const io = new IntersectionObserver(
             ([e]) => {
                 if (!e.isIntersecting) return;
@@ -36,11 +45,12 @@ export const Stack: React.FC = () => {
                     })
                     .catch(() => alive && setMode('list'));
             },
-            { rootMargin: '0px 0px -45% 0px' },
+            { rootMargin: '0px 0px -25% 0px' },
         );
         io.observe(box.current!);
         return () => {
             alive = false;
+            near.disconnect();
             io.disconnect();
             ro?.disconnect();
             pile.current?.destroy();
