@@ -146,8 +146,8 @@ export class Pile {
                 if (slot) {
                     Body.setVelocity(body, { x: (slot.x - body.position.x) * 0.14, y: (slot.y - body.position.y) * 0.14 - 0.35 });
                     Body.setAngularVelocity(body, -Math.atan2(Math.sin(body.angle), Math.cos(body.angle)) * 0.16);
-                } else if (jolt) {
-                    // Al scrollear rápido la pila se sacude.
+                } else if (jolt && body.position.y > this.h * 0.45) {
+                    // Al scrollear rápido la pila se sacude. A los que vienen cayendo no los frena.
                     Sleeping.set(body, false);
                     Body.setVelocity(body, { x: body.velocity.x, y: body.velocity.y + jolt * 0.9 });
                 }

@@ -82,6 +82,17 @@
     --button-fg: var(--sticker-fg);
 }
 
+/* Estos calcos son de papel, igual que el fondo: el botón se marca con la tinta contraria. */
+.stack__bar .button[data-group='tools'] {
+    --button-ink: var(--color-foreground);
+    --button-ink-fg: var(--color-background);
+}
+
+.stack__bar .button[data-group='tools'][aria-pressed='true'] {
+    --button-bg: var(--color-foreground);
+    --button-fg: var(--color-background);
+}
+
 .stack__pile {
     position: absolute;
     inset: 0;
