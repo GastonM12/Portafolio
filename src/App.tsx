@@ -12,6 +12,7 @@ import { Navbar } from './features/Navbar';
 import { Preloader, skipsLoader } from './features/Preloader';
 import { Profile } from './features/Profile';
 import { Projects } from './features/Projects';
+import { Reos } from './features/Reos';
 import { Stack } from './features/Stack';
 import { Workflow } from './features/Workflow';
 import { reduced, startMotion } from './lib/frame';
@@ -52,6 +53,7 @@ const Page: React.FC = () => {
             <main id="contenido">
                 <Hero started={started} />
                 <Profile />
+                <Reos />
                 <Experience />
                 <Projects />
                 <Stack />

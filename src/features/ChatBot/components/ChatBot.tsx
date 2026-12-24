@@ -16,7 +16,7 @@ const burst = Array.from({ length: POINTS * 2 }, (_, i) => {
 }).join(' ');
 
 /** Donde ya hay botones de contacto el calco no va. */
-const HIDDEN_ON = ['inicio', 'contacto', 'pie'];
+const HIDDEN_ON = ['inicio', 'reos', 'contacto', 'pie'];
 
 /** Qué hoja hay debajo del calco. Sobre la roja cambia de tinta. */
 const useSheetBelow = () => {

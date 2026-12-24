@@ -1,28 +1,28 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { chase, clamp, pointer, reduced, useFrame } from '../../../lib/frame';
-import { HalftonePrint } from '../../../lib/HalftonePrint';
-import { Project } from '../services/projectsData';
+import { chase, clamp, pointer, reduced, useFrame } from '../lib/frame';
+import { HalftonePrint } from '../lib/HalftonePrint';
 
 const TIME = 720;
 const LOUPE = 104;
 
 interface Props {
-    projects: Project[];
+    /** `focus`: qué parte del ancho importa al recortar la captura. 0 izquierda, 1 derecha. */
+    plates: { image: string; focus?: number }[];
     active: number;
-    /** Altura (0 a 1) del título elegido, de donde nacen los puntos. */
+    /** Altura (0 a 1) del renglón elegido, de donde nacen los puntos. */
     originY: React.RefObject<number>;
     alt: string;
 }
 
 /** La prensa: cambia de captura con trama y muestra un cuentahílos bajo el mouse. */
-export const Stage: React.FC<Props> = ({ projects, active, originY, alt }) => {
+export const Stage: React.FC<Props> = ({ plates, active, originY, alt }) => {
     const host = useRef<HTMLDivElement>(null);
     const print = useRef<HalftonePrint | null>(null);
     const run = useRef({ from: active, to: active, start: 0, loupe: 0, x: 0, y: 0, dirty: true });
     const [live, setLive] = useState(false);
 
     useEffect(() => {
-        // Las diez capturas se bajan recién cuando la sección está por aparecer.
+        // Las capturas se bajan recién cuando la sección está por aparecer.
         let ro: ResizeObserver | undefined;
         const canvas = document.createElement('canvas');
         const io = new IntersectionObserver(
@@ -33,12 +33,12 @@ export const Stage: React.FC<Props> = ({ projects, active, originY, alt }) => {
                 try {
                     print.current = new HalftonePrint(
                         canvas,
-                        projects.map((p) => p.image),
+                        plates.map((p) => p.image),
                         (i) => {
                             run.current.dirty = true;
                             if (i === run.current.to) setLive(true);
                         },
-                        projects.map((p) => p.focus),
+                        plates.map((p) => p.focus),
                     );
                 } catch {
                     canvas.remove();
@@ -106,9 +106,9 @@ export const Stage: React.FC<Props> = ({ projects, active, originY, alt }) => {
     return (
         <div ref={host} className={`stage ${live ? 'is-live' : ''}`}>
             <img
-                src={projects[active].image}
+                src={plates[active].image}
                 alt={alt}
-                style={{ objectPosition: `${(projects[active].focus ?? 0.5) * 100}% 0` }}
+                style={{ objectPosition: `${(plates[active].focus ?? 0.5) * 100}% 0` }}
                 loading="lazy"
                 decoding="async"
             />

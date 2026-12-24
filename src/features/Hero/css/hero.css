@@ -145,6 +145,13 @@
     line-height: 1.4;
 }
 
+.hero__text a {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+}
+
 .hero__actions {
     display: flex;
     gap: var(--space-3);

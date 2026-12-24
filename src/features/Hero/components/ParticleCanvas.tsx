@@ -64,7 +64,8 @@ export const ParticleCanvas: React.FC<Props> = ({ started, dark, word, onLoad })
             const face = document.getElementById('retrato')?.getBoundingClientRect();
             const end = document.getElementById('contacto')?.getBoundingClientRect();
             const target = document.getElementById('palabra')?.getBoundingClientRect();
-            const cover = document.getElementById('trayectoria')?.getBoundingClientRect();
+            // La primera hoja opaca: desde ahí los puntos no se ven.
+            const cover = document.getElementById('reos')?.getBoundingClientRect();
             if (!face || !end || !target || !cover) return;
             const vh = window.innerHeight;
             const atTop = cover.top > 0;

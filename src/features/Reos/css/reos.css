@@ -1,0 +1,525 @@
+.reos {
+    --ticket: clamp(340px, 31vw, 448px);
+    --gap: clamp(28px, 3.4vw, 56px);
+    --till: 68px;
+    --tooth: 12px;
+    position: relative;
+    z-index: var(--z-paper);
+    padding-top: clamp(40px, 5vw, 80px);
+}
+
+/* ---------- Título ---------- */
+.reos__head {
+    position: relative;
+    padding: 0 var(--gutter) clamp(44px, 4.6vw, 84px);
+}
+
+.reos__sticker {
+    position: absolute;
+    top: clamp(-34px, -1.4vw, -12px);
+    right: clamp(10px, 2.4vw, 40px);
+    display: grid;
+    place-items: center;
+    width: clamp(92px, 13.4vw, 216px);
+    aspect-ratio: 1;
+    background: var(--celeste-300);
+    color: var(--tinta-900);
+    /* Borde de papel, como un calco troquelado. */
+    box-shadow: 0 0 0 clamp(3px, 0.42vw, 7px) var(--papel);
+    border-radius: 50%;
+    font-size: clamp(19px, 2.75vw, 44px);
+    font-weight: 900;
+    font-stretch: 74%;
+    line-height: 0.92;
+    text-align: center;
+    rotate: 11deg;
+}
+
+.reos__sticker span {
+    max-width: 4.2em;
+}
+
+[data-motion='on'] .reos__sticker {
+    opacity: 0;
+    scale: 1.9;
+    rotate: 38deg;
+}
+
+[data-motion='on'] .reos__sticker.is-stuck {
+    opacity: 1;
+    scale: 1;
+    rotate: 11deg;
+    transition:
+        opacity 90ms linear 500ms,
+        scale 380ms cubic-bezier(0.5, 0, 0.2, 1.35) 500ms,
+        rotate 380ms cubic-bezier(0.5, 0, 0.2, 1.35) 500ms;
+}
+
+.reos__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-8) var(--space-16);
+    margin-top: clamp(28px, 3.6vw, 60px);
+}
+
+.reos__lead {
+    max-width: 27em;
+    font-size: var(--size-2xl);
+    font-weight: 800;
+    font-stretch: 82%;
+    line-height: 1.08;
+}
+
+.reos__links {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: var(--space-3);
+}
+
+.reos__links p {
+    grid-column: 1 / -1;
+    font-weight: 600;
+}
+
+.reos__links .button--line {
+    --button-fg: var(--color-foreground);
+    --button-ink-fg: var(--color-background);
+}
+
+/* ---------- Mesa: la captura quieta y el ticket que pasa ---------- */
+.reos__desk {
+    display: grid;
+    grid-template-columns: var(--ticket) minmax(0, 1fr);
+    gap: var(--gap);
+    padding-left: var(--gutter);
+}
+
+.reos__stage {
+    --high: calc(100svh - var(--strip-height) - var(--till) - 96px);
+    --plate: min(100vw - var(--gutter) - var(--ticket) - var(--gap), var(--high) * 16 / 9);
+    position: sticky;
+    top: calc((100svh + var(--strip-height) - var(--till) - var(--plate) * 9 / 16 - 40px) / 2);
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    /* 100% y no 100vw: en Windows la barra de scroll ocupa lugar. */
+    width: min(100%, var(--high) * 16 / 9);
+    margin-left: auto;
+}
+
+.reos__stage figcaption {
+    margin-top: var(--space-3);
+    font-weight: 600;
+}
+
+/* ---------- Ticket ---------- */
+.ticket {
+    --pad: 24px;
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: clamp(150px, 17vw, 260px);
+    padding: 46px var(--pad) 40px;
+    color: var(--tinta-900);
+    font-family: 'Chivo Mono Variable', ui-monospace, 'Courier New', monospace;
+    font-size: var(--size-sm);
+    font-variant-ligatures: none;
+    line-height: 1.42;
+    isolation: isolate;
+    --ring: var(--tinta-900);
+}
+
+/* El papel va aparte, para que el corte dentado no recorte el láser. */
+.ticket::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--papel);
+    mask:
+        linear-gradient(#000 0 0) 0 50% / 100% calc(100% - var(--tooth) + 1px) no-repeat,
+        conic-gradient(from 135deg at top, #000 90deg, #0000 0) 0 0 / var(--tooth) calc(var(--tooth) / 2) repeat-x,
+        conic-gradient(from -45deg at bottom, #000 90deg, #0000 0) 0 100% / var(--tooth) calc(var(--tooth) / 2) repeat-x;
+}
+
+.ticket strong {
+    font-weight: 800;
+}
+
+.ticket__head {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: center;
+    padding-bottom: var(--space-5);
+    text-align: center;
+}
+
+.ticket__head strong {
+    display: block;
+    margin: var(--space-1) 0;
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+}
+
+.ticket__logo {
+    width: 84px;
+    height: 84px;
+}
+
+.ticket__kind {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-4) 0;
+    border-top: 2px dashed;
+}
+
+.ticket__kind > :first-child {
+    padding: 6px 8px 5px;
+    border: 3px solid;
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1;
+    text-align: center;
+}
+
+.ticket__kind small {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.ticket__kind strong {
+    display: block;
+}
+
+/* Cada renglón que lee el láser se imprime en negativo, por pasadas. */
+.ticket__lines {
+    margin: 0 calc(var(--pad) * -1);
+}
+
+.ticket__lines li {
+    position: relative;
+    padding: 20px var(--pad) 22px;
+    transition: color 0ms linear 90ms;
+}
+
+/* El negativo y el láser quedan por debajo del texto: siempre se lee. */
+.ticket__lines li::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--tinta-900);
+    clip-path: inset(0 0 100%);
+    transition: clip-path 200ms steps(6);
+}
+
+.ticket__lines li::before {
+    content: '';
+    position: absolute;
+    inset: 0 var(--pad) auto;
+    border-top: 2px dashed;
+}
+
+.ticket__lines li.is-on {
+    --ring: var(--celeste-300);
+    color: var(--papel);
+}
+
+.ticket__lines li.is-on::after {
+    clip-path: inset(0);
+}
+
+.ticket__lines button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
+    width: 100%;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.3;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+/* Todo el renglón se puede tocar. */
+.ticket__lines button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.ticket__lines button:focus-visible {
+    outline: 0;
+}
+
+.ticket__lines button:focus-visible::after {
+    outline: 3px solid var(--ring);
+    outline-offset: -8px;
+}
+
+.ticket__lines small {
+    font-size: var(--size-sm);
+    font-weight: 500;
+    text-transform: none;
+}
+
+.ticket__lines li > p {
+    margin-top: 5px;
+}
+
+.ticket__total {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-4) 0;
+    border-block: 2px dashed;
+    font-size: 21px;
+    font-weight: 900;
+}
+
+.ticket__box {
+    margin: var(--space-5) 0;
+    padding: var(--space-3);
+    border: 2px solid;
+    font-size: var(--size-xs);
+}
+
+.ticket__box > p {
+    margin-bottom: var(--space-2);
+    font-weight: 800;
+}
+
+.ticket__box dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.ticket__box dd {
+    text-align: right;
+}
+
+.ticket__foot {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    padding-top: var(--space-5);
+    border-top: 2px dashed;
+    text-align: center;
+}
+
+/* 25 módulos de 7 px justos y el láser por detrás: así cualquier lector lo lee. */
+.ticket__foot svg {
+    width: 175px;
+    height: 175px;
+    background: var(--papel);
+    margin-bottom: var(--space-2);
+}
+
+.ticket__sites {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 var(--space-6);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.ticket__sites a {
+    display: grid;
+    align-items: center;
+    height: 44px;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+}
+
+/* ---------- Láser ---------- */
+.ticket__laser {
+    position: absolute;
+    top: -1px;
+    left: -16px;
+    right: -16px;
+    z-index: -1;
+    height: 3px;
+    background: var(--rojo-500);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ticket__laser.is-lit {
+    opacity: 1;
+}
+
+.ticket__laser::before,
+.ticket__laser::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 13px;
+    height: 13px;
+    margin: -6.5px;
+    background: inherit;
+    border-radius: 50%;
+}
+
+.ticket__laser::before {
+    left: 0;
+}
+
+.ticket__laser::after {
+    right: 0;
+}
+
+/* ---------- La caja: de acá sale el papel ---------- */
+.till {
+    --visor-on: var(--celeste-300);
+    --visor-off: var(--tinta-700);
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    height: var(--till);
+    padding-left: calc(var(--gutter) + var(--ticket) + var(--gap));
+    background: var(--color-wall);
+}
+
+/* La cuchilla dentada. */
+.till::before {
+    content: '';
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: calc(var(--gutter) - 24px);
+    width: calc(var(--ticket) + 48px);
+    height: 6px;
+    background: var(--color-wall);
+    mask: conic-gradient(from 135deg at top, #000 90deg, #0000 0) 0 0 / 12px 6px repeat-x;
+}
+
+/* El cabezal: se calienta mientras avanza el papel. */
+.till::after {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: var(--gutter);
+    width: var(--ticket);
+    height: 4px;
+    background: var(--rojo-500);
+    opacity: calc(0.18 + var(--heat, 0) * 0.82);
+}
+
+.visor {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+}
+
+/* ---------- Teléfono y tableta parada ---------- */
+@media (max-width: 899px) and (min-height: 561px), (max-width: 639px) {
+    .reos {
+        --ticket: min(100vw - 2 * var(--gutter), 520px);
+        --till: 56px;
+    }
+
+    .reos__intro {
+        grid-template-columns: 1fr;
+    }
+
+    .reos__links {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .reos__desk {
+        display: block;
+        padding: 0;
+    }
+
+    /* La captura queda pegada arriba y el ticket pasa por debajo. */
+    .reos__stage {
+        top: var(--strip-height);
+        z-index: 1;
+        width: auto;
+        margin: 0;
+    }
+
+    .reos__stage .stage {
+        aspect-ratio: auto;
+        height: min(56.25vw, 42svh);
+    }
+
+    .reos__stage figcaption {
+        margin: 0;
+        padding: 6px var(--gutter);
+        background: var(--color-background);
+        font-size: var(--size-xs);
+    }
+
+    .ticket {
+        --pad: 18px;
+        width: var(--ticket);
+        margin: 0 auto 110px;
+    }
+
+    .ticket__laser {
+        left: -10px;
+        right: -10px;
+    }
+
+    .till {
+        padding-left: var(--gutter);
+    }
+
+    .till::before {
+        left: 0;
+        width: 100%;
+    }
+
+    .till::after {
+        left: calc(50% - var(--ticket) / 2);
+    }
+
+    .visor {
+        height: min(24px, 5.6vw);
+    }
+}
+
+/* Teléfono acostado: hay poco alto, así que la caja y los aires se achican. */
+@media (min-width: 640px) and (max-height: 560px) {
+    .reos {
+        --till: 48px;
+    }
+
+    .reos__stage {
+        --high: calc(100svh - var(--strip-height) - var(--till) - 64px);
+    }
+
+    .visor {
+        height: 26px;
+    }
+}
+
+@media (max-width: 599px) {
+    .reos__stage .stage {
+        height: min(75vw, 38svh);
+    }
+
+    .ticket {
+        font-size: var(--size-xs);
+    }
+
+    /* Más chico y más arriba, para no taparle la S al título. */
+    .reos__sticker {
+        top: -40px;
+        right: 6px;
+        width: 86px;
+        font-size: 18px;
+    }
+}

@@ -30,21 +30,23 @@ Todo lo que se mueve es papel, tinta o punto. Si un efecto no es ninguno de los 
 
 | Material | Qué hace | Dónde |
 |---|---|---|
-| **Punto** | Forma, se deshace, crece | Retrato, bordes entre secciones, cambio de tema, paso entre proyectos, proceso |
+| **Punto** | Forma, se deshace, crece | Retrato, bordes entre secciones, cambio de tema, visor de la caja, paso entre capturas, proceso |
 | **Tinta** | Se corre de registro, entinta desde donde entra el mouse | Títulos, botones, texto del perfil |
-| **Papel** | Se arranca, se recorta, se pega encima, cae | Carga, papel picado, trayectoria, cintas, cupón y papelitos del contacto |
+| **Papel** | Se arranca, se recorta, se pega encima, cae, sale impreso | Carga, papel picado, ticket de REOS, trayectoria, cintas, cupón y papelitos del contacto |
 
 ## Tipografía
 
-Una sola familia: **Archivo**, de la fundición argentina Omnibus-Type. Es variable en peso y en ancho (62 a 125). Los títulos se componen como en los afiches de tipos de madera: la altura es fija y cambia el ancho de letra hasta que la línea llena la hoja.
+**Archivo**, de la fundición argentina Omnibus-Type, para todo el sitio. Es variable en peso y en ancho (62 a 125). Los títulos se componen como en los afiches de tipos de madera: la altura es fija y cambia el ancho de letra hasta que la línea llena la hoja.
 
 Los nombres muy cortos se repiten como un eco en tintas más claras (Ray). El eco es decorativo: un lector de pantalla lee el nombre una sola vez.
+
+El ticket de REOS es la única excepción: va en **Chivo Mono**, de la misma fundición, porque los tickets se imprimen con letra de ancho fijo.
 
 ## Color
 
 Papel celeste, tinta negra y tinta roja. El rojo sale del vivo de la chomba de la foto. El blanco es papel sin imprimir.
 
-El tema oscuro es papel negro. Las secciones cambian de papel, pero los afiches de la trayectoria siguen de color, porque son impresos pegados en la pared. La sección de proyectos es roja en los dos temas.
+El tema oscuro es papel negro. Las secciones cambian de papel, pero los afiches de la trayectoria siguen de color, porque son impresos pegados en la pared. La sección de proyectos es roja en los dos temas y la de REOS usa la terracota de su marca, que no aparece en ningún otro lado.
 
 Los colores se definen en tres capas en `src/styles/tokens.css`: primitivos, semánticos y de componente. Fuera de ese archivo no hay colores sueltos.
 
@@ -60,12 +62,23 @@ Los colores se definen en tres capas en `src/styles/tokens.css`: primitivos, sem
 |---|---|---|
 | Portada | GASTON se imprime detrás del retrato y MORI adelante. La presentación va en la banda negra, para no escribir sobre la cara. | Mover los puntos, hacerlos explotar con un clic |
 | Perfil | El texto se entinta a medida que se lee, con viñetas en lugar de íconos | |
+| REOS | El proyecto principal, contado en su propio ticket | Bajar para imprimir el ticket, leer un renglón con el láser, escanear el QR |
 | Trayectoria | Cada trabajo es un afiche que tapa al anterior | |
 | Proyectos | Una prensa: la captura nueva se imprime sobre la vieja | Mirar la trama con la lupa, recorrer la lista con las flechas |
 | Herramientas | Calcos con peso real | Agarrarlos, tirarlos, separarlos por grupo |
-| Cómo trabajo | Una sola captura que gana definición en cada paso | |
+| Cómo trabajo | Una sola captura, el mostrador de REOS, que gana definición en cada paso | |
 | Formación | Los cursos van en cintas que avanzan con el scroll | |
 | Contacto | Los puntos vuelven y escriben HOLA. Un cupón arma el mensaje y, al cortarlo, asoma el afiche rojo que estaba pegado abajo | Completar el cupón, arrancar papelitos, copiar el correo, abrir el chat |
+
+### El ticket de REOS
+
+REOS factura, pesa e imprime tickets, así que la sección usa esos mismos objetos en vez de una lista de funciones.
+
+- **La caja** está fija abajo y el papel sale de ella con el scroll. Como el papel y el scroll van para el mismo lado, no hace falta explicar nada.
+- **El láser** marca la altura de lectura y sigue al mouse cuando está arriba del papel. El renglón que toca se imprime en negativo y elige la captura.
+- **El visor** muestra primero el nombre y después el dato: `BALANZA` y `1,450 KG`. Es la misma idea del sitio, puntos que de lejos dicen algo.
+- **El formato** copia el ticket que imprime el sistema: la letra en el recuadro, el total, la caja de transparencia y el QR, que se puede escanear.
+- **Las capturas** son del sistema real, con un comercio de ejemplo. No hay datos de ningún cliente.
 
 ## Movimiento
 
@@ -79,7 +92,8 @@ Los colores se definen en tres capas en `src/styles/tokens.css`: primitivos, sem
 ## Para que lo use cualquiera
 
 - Nada importante depende de arrastrar: siempre hay un clic o una tecla que hace lo mismo.
-- El calco del chat no aparece donde taparía los botones de contacto. Ahí hay una fila fija que lo abre.
+- El calco del chat no aparece donde taparía algo: ni sobre la caja de REOS ni sobre los botones de contacto. En el contacto hay una fila fija que lo abre.
+- Con el teclado, cada renglón del ticket es un botón que lo lleva hasta el láser.
 - Los textos cumplen un contraste mínimo de 4,5:1, o 3:1 si son grandes.
 - Los botones y enlaces principales miden al menos 44 px de alto.
 - Sin WebGL, o si el retrato tarda más de seis segundos, aparece el mismo retrato ya impreso como imagen.

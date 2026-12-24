@@ -27,7 +27,12 @@ export const Hero: React.FC<{ started: boolean }> = ({ started }) => {
                 <p className="hero__role" aria-hidden="true">
                     {t.hero.role}
                 </p>
-                <p className="hero__text">{t.hero.text}</p>
+                <p className="hero__text">
+                    {t.hero.text}{' '}
+                    <a href="#reos" onClick={goTo('reos')}>
+                        {t.hero.reos}
+                    </a>
+                </p>
                 <div className="hero__actions">
                     <a className="button button--action fill" data-magnetic href="#contacto" onClick={goTo('contacto')}>
                         <span>{t.hero.talk}</span>

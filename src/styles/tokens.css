@@ -22,6 +22,8 @@
     --rojo-400: #ff6a4a;
     --rojo-500: #ff4b26;
     --rojo-600: #dc2b08;
+    /* La tinta de REOS: solo se usa en su sección. */
+    --terracota: #d97757;
     --papel: #f6fafd;
     --blanco: #ffffff;
 
@@ -136,6 +138,17 @@
     --color-muted: var(--tinta-900);
     --color-unprinted: rgb(14 20 27 / 0.25);
     --color-accent: var(--papel);
+    --color-plate: var(--papel);
+    --color-surface: var(--papel);
+    --color-on-surface: var(--tinta-900);
+}
+
+.sheet--reos {
+    --color-background: var(--terracota);
+    --color-foreground: var(--tinta-900);
+    --color-muted: var(--tinta-900);
+    --color-unprinted: rgb(14 20 27 / 0.25);
+    --color-accent: var(--tinta-900);
     --color-plate: var(--papel);
     --color-surface: var(--papel);
     --color-on-surface: var(--tinta-900);

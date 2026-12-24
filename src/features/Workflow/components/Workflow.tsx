@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import image from '../../../assets/projects/ecommerce.webp';
+import image from '../../../assets/reos/mostrador-entero.webp';
 import { useCopy } from '../../../content/copy';
 import { chase, clamp, lerp, reduced, smooth, useFrame } from '../../../lib/frame';
 import { HalftonePrint } from '../../../lib/HalftonePrint';
@@ -79,7 +79,7 @@ export const Workflow: React.FC = () => {
             <div ref={body} className="workflow__body">
                 <figure className="workflow__print">
                     <div ref={host} className="workflow__plate">
-                        <img src={image} alt={t.workflow.alt} width="1400" height="699" loading="lazy" />
+                        <img src={image} alt={t.workflow.alt} width="1400" height="1050" loading="lazy" />
                     </div>
                     <figcaption>
                         <strong>

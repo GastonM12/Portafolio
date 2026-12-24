@@ -2,10 +2,10 @@ import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import React, { useRef, useState } from 'react';
 import { useCopy } from '../../../content/copy';
+import { Stage } from '../../../ui/Stage';
 import { WideLabel } from '../../../ui/WideLabel';
 import { Project } from '../services/projectsData';
 import { ProjectInfo } from './ProjectInfo';
-import { Stage } from './Stage';
 
 /** Escritorio: índice de títulos a la izquierda, prensa a la derecha. */
 export const ProjectTabs: React.FC<{ projects: Project[] }> = ({ projects }) => {
@@ -48,7 +48,7 @@ export const ProjectTabs: React.FC<{ projects: Project[] }> = ({ projects }) => 
                         tabIndex={i === active ? 0 : -1}
                         onClick={() => select(i)}
                         onPointerEnter={(e) => {
-                            // Una pausa mínima, para que cruzar la lista no dispare los diez.
+                            // Una pausa mínima, para que cruzar la lista no dispare todos.
                             if (e.pointerType === 'mouse') timer.current = window.setTimeout(() => select(i), 80);
                         }}
                         onPointerLeave={() => window.clearTimeout(timer.current)}
@@ -59,7 +59,7 @@ export const ProjectTabs: React.FC<{ projects: Project[] }> = ({ projects }) => 
                 ))}
             </div>
             <div ref={panel} id="proyecto" className="press__panel" role="tabpanel" aria-labelledby={`proyecto-${project.id}`}>
-                <Stage projects={projects} active={active} originY={originY} alt={`${t.projects.shot} ${project.title}`} />
+                <Stage plates={projects} active={active} originY={originY} alt={`${t.projects.shot} ${project.title}`} />
                 <AnimatePresence mode="wait" initial={false}>
                     <m.div
                         key={project.id}

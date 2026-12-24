@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useCopy } from '../../../content/copy';
 import { clamp, reduced, useFrame } from '../../../lib/frame';
-import { Edge } from '../../../ui/Edge';
 import { FitText } from '../../../ui/FitText';
 import { ExperienceItem, getExperienceData, jobVisuals } from '../services/experienceData';
 import { Blocks } from './Blocks';
@@ -98,7 +97,6 @@ export const Experience: React.FC = () => {
 
     return (
         <section id="trayectoria" className="experience sheet--wall">
-            <Edge />
             <FitText as="h2" plate size={(w) => w * 0.3} className="experience__title">
                 {t.experience.title}
             </FitText>

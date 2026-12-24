@@ -68,33 +68,6 @@
     top: calc(var(--strip-height) + 24px);
 }
 
-.stage {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    background: var(--papel);
-    overflow: hidden;
-}
-
-.stage img,
-.stage canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-}
-
-.stage img {
-    object-fit: cover;
-}
-
-.stage canvas {
-    opacity: 0;
-}
-
-.stage.is-live canvas {
-    opacity: 1;
-}
-
 .project {
     display: grid;
     gap: var(--space-5);

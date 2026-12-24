@@ -9,6 +9,7 @@ El portafolio es un afiche callejero que está vivo: un «se ofrece» en papel c
 ## Qué tiene
 
 - **El retrato.** 31.840 puntos en WebGL2 que llueven, arman la cara, se vuelven papel picado al bajar y escriben HOLA en el contacto.
+- **[REOS](https://reos.ar), el proyecto principal.** Un SaaS propio, contado en un ticket que sale de una caja registradora al bajar. Un láser lee cada renglón y cambia la captura.
 - **Títulos que llenan la hoja.** Archivo es una tipografía variable: cada línea elige el ancho de letra justo para ocupar todo el renglón, como en los afiches de tipos de madera.
 - **Una prensa para los proyectos.** El cambio de captura se imprime con trama, y el mouse funciona como la lupa de un imprentero.
 - **Calcos con peso.** Las herramientas caen, se apilan y se pueden agarrar y tirar.
@@ -28,7 +29,7 @@ Las decisiones de diseño están en [docs/diseno.md](docs/diseno.md).
 | Gráficos | WebGL2 sin librerías (`src/lib/ParticleField.ts` y `src/lib/HalftonePrint.ts`) |
 | Movimiento | Motion, Lenis y View Transitions |
 | Física | Matter.js, que se descarga recién al llegar a la sección |
-| Tipografía | Archivo variable, de Omnibus-Type |
+| Tipografía | Archivo variable y Chivo Mono (solo en el ticket), de Omnibus-Type |
 
 ## Estructura
 
@@ -44,7 +45,7 @@ src/
 └── styles/          Variables de diseño y estilos base
 ```
 
-Para actualizar los datos: `features/Experience/services/experienceData.ts`, `features/Projects/services/projectsData.ts`, `features/Stack/services/stackData.ts`, `features/Education/services/educationData.ts` y `features/Contact/services/contactData.ts`. El chat tiene su propia copia del CV en `api/chat.ts`.
+Para actualizar los datos: `features/Reos/services/reosData.ts`, `features/Experience/services/experienceData.ts`, `features/Projects/services/projectsData.ts`, `features/Stack/services/stackData.ts`, `features/Education/services/educationData.ts` y `features/Contact/services/contactData.ts`. El chat tiene su propia copia del CV en `api/chat.ts`.
 
 ## Correrlo en tu máquina
 

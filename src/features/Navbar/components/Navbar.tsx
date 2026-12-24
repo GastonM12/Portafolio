@@ -8,7 +8,7 @@ import { clamp, lockScroll, onFrame, scroll } from '../../../lib/frame';
 import { goTo } from '../../../lib/goTo';
 import { Roll } from '../../../ui/Roll';
 
-const sections = ['trayectoria', 'proyectos', 'herramientas', 'contacto'] as const;
+const sections = ['reos', 'trayectoria', 'proyectos', 'herramientas', 'contacto'] as const;
 
 /** Sección que cruza la mitad de la pantalla. */
 const useCurrent = () => {

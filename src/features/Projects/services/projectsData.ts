@@ -10,6 +10,7 @@ import scaleLinkImage from '../../../assets/projects/scalelink.webp';
 import chatImage from '../../../assets/projects/chat.webp';
 import movieImage from '../../../assets/projects/peliculas.webp';
 import portfolioImage from '../../../assets/projects/portfolio.webp';
+import { cover as reosImage, sites as reosSites } from '../../Reos/services/reosData';
 
 export interface Project {
     id: number;
@@ -24,6 +25,18 @@ export interface Project {
 }
 
 export const getProjectsData = (lang: Language = 'es'): Project[] => [
+    {
+        id: 11,
+        title: "REOS",
+        description: lang === 'en'
+            ? "My own SaaS for neighborhood shops: a desktop till, invoicing with ARCA, Mercado Pago, WhatsApp, scales, thermal receipts, an online store and a phone panel. It already has a customer. The code is private."
+            : "Mi propio SaaS para comercios de barrio: caja de escritorio, facturas con ARCA, Mercado Pago, WhatsApp, balanzas, tickets térmicos, tienda online y panel en el celular. Ya tiene cliente. El código es privado.",
+        tags: ["TypeScript", "Next.js", "Tauri", "Express", "PostgreSQL"],
+        links: reosSites,
+        image: reosImage,
+        focus: 0,
+        kind: lang === 'en' ? "My own SaaS" : "SaaS propio"
+    },
     {
         id: 8,
         title: "MundosE Platform",

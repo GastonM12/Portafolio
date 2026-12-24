@@ -10,7 +10,7 @@ export const getGroups = (lang: Language): { id: StackGroup; label: string }[] =
 ];
 
 const byGroup: Record<StackGroup, string[]> = {
-    front: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Redux', 'JavaScript', 'HTML5', 'CSS3'],
+    front: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Redux', 'JavaScript', 'HTML5', 'CSS3', 'Tauri'],
     back: ['Python', 'Django', 'Node.js', 'PHP', 'Laravel', 'Express'],
     data: ['PostgreSQL', 'MySQL', 'MongoDB', 'Firebase', 'AWS', 'Docker'],
     tools: ['Git', 'GitHub', 'N8N', 'Linux', 'Postman', 'Vercel'],
