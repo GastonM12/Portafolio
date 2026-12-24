@@ -1,0 +1,186 @@
+/* Franja superior del afiche, no una pastilla flotante. */
+.strip {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-nav);
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    height: var(--strip-height);
+    padding: 0 var(--gutter);
+    background: var(--color-strip);
+    color: var(--color-on-strip);
+    font-size: var(--size-sm);
+    font-weight: 600;
+    --ring: var(--color-on-strip);
+}
+
+.strip__name {
+    margin-right: auto;
+    font-size: var(--size-md);
+    font-weight: 900;
+    font-stretch: var(--wide-max);
+    line-height: 44px;
+    white-space: nowrap;
+}
+
+.strip__nav {
+    display: flex;
+    height: 100%;
+}
+
+.strip__nav a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 var(--space-4);
+    isolation: isolate;
+    transition: color var(--time-micro) linear;
+}
+
+.strip__nav a[aria-current] {
+    color: var(--color-on-action);
+}
+
+.strip__nav i {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-action);
+}
+
+.roll {
+    display: inline-grid;
+    overflow: hidden;
+    line-height: 1.4;
+}
+
+.roll > span {
+    grid-area: 1 / 1;
+    transition: transform 420ms var(--ease);
+}
+
+.roll > span + span {
+    transform: translateY(105%) rotate(8deg);
+    transform-origin: 0 50%;
+}
+
+@media (hover: hover) {
+    :is(a, button):hover > .roll > span:first-child {
+        transform: translateY(-105%) rotate(-8deg);
+    }
+
+    :is(a, button):hover > .roll > span + span {
+        transform: none;
+    }
+}
+
+.strip__tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.strip__lang {
+    height: 44px;
+}
+
+/* Tira de control de color: cambia el papel de todo el sitio. */
+.strip__theme {
+    display: flex;
+    align-items: center;
+    height: 44px;
+}
+
+.strip__theme i {
+    width: 18px;
+    height: 18px;
+    background: var(--celeste-300);
+    transition: transform 420ms var(--ease);
+}
+
+.strip__theme i:nth-child(2) {
+    background: var(--rojo-500);
+}
+
+.strip__theme i:nth-child(3) {
+    background: var(--tinta-900);
+    box-shadow: inset 0 0 0 1.5px var(--papel);
+}
+
+[data-theme='dark'] .strip__theme i:nth-child(1) {
+    background: var(--papel);
+}
+
+@media (hover: hover) {
+    .strip__theme:hover i:nth-child(1) {
+        transform: translateY(-5px);
+    }
+
+    .strip__theme:hover i:nth-child(3) {
+        transform: translateY(5px);
+    }
+}
+
+.strip__menu {
+    display: none;
+    height: 44px;
+    font-weight: 800;
+}
+
+.strip__progress {
+    position: absolute;
+    inset: auto 0 -3px;
+    height: 3px;
+    background: var(--color-action);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+}
+
+/* ---------- Menú del teléfono: cae como un telón ---------- */
+.menu {
+    position: fixed;
+    inset: var(--strip-height) 0 0;
+    z-index: -1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: var(--space-6) var(--gutter) calc(var(--space-8) + env(safe-area-inset-bottom));
+    background: var(--color-action);
+    color: var(--color-on-action);
+    --ring: var(--color-on-action);
+}
+
+.menu a {
+    padding: var(--space-2) 0;
+    border-top: var(--line) solid;
+    font-size: min(17.5vw, 13vh);
+    font-weight: 900;
+    font-stretch: 66%;
+    line-height: 1;
+}
+
+.menu a:active {
+    font-stretch: 80%;
+}
+
+@media (max-width: 900px) {
+    .strip__nav {
+        display: none;
+    }
+
+    .strip__menu {
+        display: block;
+    }
+}
+
+@media (max-width: 380px) {
+    .strip {
+        gap: var(--space-3);
+    }
+
+    .strip__tools {
+        gap: var(--space-3);
+    }
+}

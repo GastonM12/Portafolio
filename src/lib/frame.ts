@@ -1,16 +1,21 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 
-const mq = (q: string) => typeof window !== 'undefined' && window.matchMedia(q).matches;
-
-export const reduced = mq('(prefers-reduced-motion: reduce)');
-export const coarse = mq('(pointer: coarse)');
+/** Lo decide index.html: preferencia del sistema, o el botón del pie si se usó. */
+export const reduced = document.documentElement.dataset.motion === 'off';
+export const coarse = window.matchMedia('(pointer: coarse)').matches;
 
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const smooth = (a: number, b: number, v: number) => {
     const t = clamp((v - a) / (b - a));
     return t * t * (3 - 2 * t);
+};
+
+/** Color de un token CSS (#rrggbb) en componentes de 0 a 1, para WebGL. */
+export const tokenRGB = (name: string): [number, number, number] => {
+    const hex = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
 };
 
 /* ---------- Un solo requestAnimationFrame para todo el sitio ---------- */
@@ -168,4 +173,15 @@ export const useInView = (ref: React.RefObject<Element | null>, margin = '0px 0p
         return () => io.disconnect();
     }, [seen]);
     return seen;
+};
+
+/** `true` mientras el elemento está en pantalla. */
+export const useOnScreen = (ref: React.RefObject<Element | null>) => {
+    const [on, setOn] = useState(false);
+    useEffect(() => {
+        const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting));
+        io.observe(ref.current!);
+        return () => io.disconnect();
+    }, []);
+    return on;
 };

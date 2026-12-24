@@ -1,86 +1,73 @@
+import { LazyMotion, MotionConfig } from 'motion/react';
 import React, { useEffect, useState } from 'react';
-import { Hero } from './features/Hero';
-import { Experience } from './features/Experience';
-import { Projects } from './features/Projects';
-import { Contact } from './features/Contact';
-import { Navbar } from './features/Navbar';
-import { ChatBot } from './features/ChatBot';
-import { BentoGrid } from './features/BentoGrid';
-import { Workflow } from './features/Workflow';
-import { Preloader } from './features/Preloader';
-import { m, LazyMotion, domAnimation, useScroll, useSpring } from 'framer-motion';
+import { useCopy } from './content/copy';
 import { LanguageProvider } from './context/LanguageContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
+import { Education } from './features/Education';
+import { Experience } from './features/Experience';
+import { Hero, ParticleCanvas } from './features/Hero';
+import { Navbar } from './features/Navbar';
+import { Preloader, skipsLoader } from './features/Preloader';
+import { Profile } from './features/Profile';
+import { Projects } from './features/Projects';
+import { Stack } from './features/Stack';
+import { Workflow } from './features/Workflow';
+import { reduced, startMotion } from './lib/frame';
+import { startInteractions } from './lib/interactions';
 
-const App: React.FC = () => {
-    const { scrollYProgress } = useScroll();
-    const scaleX = useSpring(scrollYProgress, {
-        stiffness: 100,
-        damping: 30,
-        restDelta: 0.001
-    });
+const loadFeatures = () => import('./lib/motionFeatures').then((f) => f.default);
 
-    const [mounted, setMounted] = useState(false);
-    const [loading, setLoading] = useState(true);
-    const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-        if (typeof window !== 'undefined') {
-            return localStorage.getItem('theme') as 'dark' | 'light' || 'dark';
-        }
-        return 'dark';
-    });
+const Page: React.FC = () => {
+    const { t } = useCopy();
+    const { theme } = useTheme();
+    const [loaded, setLoaded] = useState(false);
+    const [loader] = useState(() => !skipsLoader());
+    const [torn, setTorn] = useState(false);
+    const started = loaded && (torn || !loader);
 
     useEffect(() => {
-        setMounted(true);
+        const stopMotion = startMotion();
+        const stopInteractions = startInteractions();
+        return () => {
+            stopInteractions();
+            stopMotion();
+        };
     }, []);
 
-    useEffect(() => {
-        if (theme === 'dark') {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-        localStorage.setItem('theme', theme);
-    }, [theme]);
-
-    const toggleTheme = () => {
-        setTheme(prev => prev === 'dark' ? 'light' : 'dark');
-    };
-
-    if (!mounted) return null;
-
     return (
-        <LanguageProvider>
-            <LazyMotion features={domAnimation}>
-                <div className="bg-slate-50 dark:bg-antigravity-bg min-h-screen text-slate-900 dark:text-slate-200 antialiased selection:bg-indigo-500/30 selection:text-indigo-800 dark:selection:text-indigo-200 transition-colors duration-300">
-
-                    {loading && <Preloader onComplete={() => setLoading(false)} />}
-
-                    <Navbar theme={theme} toggleTheme={toggleTheme} />
-
-                    {/* Reading Progress Bar */}
-                    <m.div
-                        className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-purple-500 origin-left z-50"
-                        style={{ scaleX }}
-                    />
-
-                    <main className="flex flex-col gap-0">
-                        <Hero theme={theme} />
-
-                        <div className="relative z-10 bg-slate-50 dark:bg-antigravity-bg">
-                            <BentoGrid />
-                            <Experience />
-                            <Projects />
-                            <Workflow />
-                            <Contact />
-                        </div>
-                    </main>
-
-                    {/* AI Assistant */}
-                    <ChatBot />
-
-                </div>
-            </LazyMotion>
-        </LanguageProvider>
+        <>
+            <a className="skip" href="#contenido">
+                {t.skip}
+            </a>
+            {loader && <Preloader loaded={loaded} onTear={() => setTorn(true)} />}
+            <Navbar />
+            <ParticleCanvas started={started} dark={theme === 'dark'} word={t.contact.word} onLoad={() => setLoaded(true)} />
+            <main id="contenido">
+                <Hero started={started} />
+                <Profile />
+                <Experience />
+                <Projects />
+                <Stack />
+                <Workflow />
+                <Education />
+                <section id="contacto" style={{ height: '120vh', position: 'relative' }}>
+                    <div id="palabra" style={{ width: '80%', margin: '0 auto', height: '40vh' }} />
+                </section>
+            </main>
+        </>
     );
 };
+
+const App: React.FC = () => (
+    <LanguageProvider>
+        <ThemeProvider>
+            <LazyMotion features={loadFeatures} strict>
+                <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
+                    <Page />
+                </MotionConfig>
+            </LazyMotion>
+        </ThemeProvider>
+    </LanguageProvider>
+);
 
 export default App;

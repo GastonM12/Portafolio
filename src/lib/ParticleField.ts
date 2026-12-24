@@ -1,16 +1,18 @@
+import { tokenRGB } from './frame';
 import { createProgram, loadImage } from './gl';
 
 /**
- * ~32.000 puntos que forman el retrato de la portada, se deshacen en un
- * terreno ondulado y se vuelven a juntar como una palabra en el contacto.
- * Todo el movimiento se calcula en la GPU; desde acá solo se mandan uniforms.
+ * Los 31.840 puntos del sitio. Llueven y forman el retrato de la portada, se
+ * deshacen en papel picado al bajar y en el contacto caen de nuevo para
+ * escribir una palabra. El movimiento se calcula entero en la GPU: desde acá
+ * solo se mandan uniforms.
  *
  * portrait.png guarda por píxel: R = tono para el tema oscuro, G = tono para
  * el tema claro, B = color (0 tinta, 128 blanco, 255 rojo).
  */
 const COLS = 160;
 const ROWS = 199;
-const COUNT = COLS * ROWS;
+export const COUNT = COLS * ROWS;
 
 const VERT = `#version 300 es
 precision highp float;
@@ -19,79 +21,100 @@ layout(location=1) in vec3 aTone;
 layout(location=2) in vec4 aRnd;
 layout(location=3) in vec2 aWord;
 uniform vec2 uRes, uPulsePos;
-uniform float uDpr, uTime, uIntro, uMorph, uDark, uForce, uPulseAge, uWordDot;
+uniform float uDpr, uTime, uIntro, uMorph, uDark, uForce, uPulseAge, uWordDot, uScroll, uPapers;
 uniform vec4 uFace, uMouse;
-uniform vec3 uWord, uInk, uRed, uWhite, uWave;
+uniform vec3 uWord, uInk, uRed, uWhite, uPaper, uPaperAlt;
 out vec3 vColor;
-out float vAlpha;
 out float vPx;
+out vec4 vSheet;
 
 void main() {
     float seed = aRnd.x;
+    float mag = fract(aRnd.w * 91.7);
+    // Uno de cada tantos puntos se convierte en papelito; el resto se achica y desaparece.
+    float isPaper = step(aRnd.w, uPapers);
+    float pick = fract(seed * 43.7);
+    vec3 sheetColor = pick > .6 ? uRed : pick > .42 ? uPaperAlt : uPaper;
 
-    // 1. Retrato: relieve inventado (cabeza, nariz, hombros) para que gire con el mouse.
+    // 1. Retrato: un relieve inventado (cabeza, nariz, hombros) para que gire con el mouse.
     vec2 h = (aUv - vec2(.47, .28)) / vec2(.23, .28);
     vec2 n = (aUv - vec2(.47, .33)) / vec2(.05, .10);
     float depth = sqrt(max(0., 1. - dot(h, h))) + exp(-dot(n, n)) * .4
         + .35 * exp(-pow((aUv.x - .5) / .4, 2.)) * smoothstep(.45, .6, aUv.y);
-    float tone = mix(aTone.y, aTone.x, uDark);
     float cell = uFace.z / ${COLS}.;
     vec2 p0 = uFace.xy + (aUv - .5) * uFace.zw + depth * uMouse.zw * uFace.z * .045;
     p0 += vec2(sin(uTime * .7 + aUv.y * 7.), cos(uTime * .6 + aUv.x * 7.)) * cell * .25;
-    float s0 = cell * sqrt(tone) * 1.34 * (1. + .1 * sin(uTime * 1.6 - aUv.y * 14. + aUv.x * 5.));
-    float code = aTone.z;
-    vec3 c0 = code > .9 ? uRed : code > .3 ? uWhite : uInk;
+    float s0 = cell * sqrt(mix(aTone.y, aTone.x, uDark)) * 1.34
+        * (1. + .1 * sin(uTime * 1.6 - aUv.y * 14. + aUv.x * 5.));
+    vec3 c0 = aTone.z > .9 ? uRed : aTone.z > .3 ? uWhite : uInk;
 
-    // 2. Terreno en perspectiva.
-    float X = (aUv.x - .5) * max(uRes.x, 900.) * 3.6;
-    float Z = aUv.y * 1500.;
-    float wave = sin(X * .004 + uTime * .6) * 40. + sin(Z * .006 - uTime * .9 + X * .002) * 36.
-        + sin((X + Z) * .009 + uTime * .4) * 14.;
-    float persp = 620. / (620. + Z);
-    vec2 p1 = vec2(uRes.x * .5 + (X + uMouse.z * 90.) * persp, uRes.y * .5 + (uRes.y * .52 + wave) * persp);
-    float s1 = (8. + wave * .06) * persp;
+    // 2. Papel picado: cae despacio, se hamaca y vuelve a entrar por arriba.
+    float H = uRes.y + 200.;
+    float drop = aRnd.y * H + uTime * mix(30., 92., aRnd.z) - uScroll * mix(.12, .5, aRnd.z);
+    vec2 paper = vec2(
+        fract(seed * 17.31) * uRes.x + sin(uTime * mix(.5, 1.3, aRnd.z) + seed * 40.) * 34.,
+        mod(drop, H) - 100.);
+    vec2 loose = p0 + vec2((aRnd.y - .5) * .7, .3 + aRnd.z * .9) * uRes.y * .55;
 
-    // 3. Palabra.
-    vec2 p2 = uWord.xy + aWord * uWord.z;
-    p2.y += sin(uTime * 1.4 + aWord.x * 9.) * uWord.z * .006;
+    // 3. Lluvia: desde acá arriba bajan para formar el retrato y la palabra.
+    vec2 rain = vec2(fract(aRnd.y * 7.7) * uRes.x, -aRnd.z * uRes.y * .9 - 30.);
+    vec2 word = uWord.xy + aWord * uWord.z;
+    word.y += sin(uTime * 1.4 + aWord.x * 9.) * uWord.z * .005;
 
-    float m1 = clamp(uMorph, 0., 1.);
-    float m2 = clamp(uMorph - 1., 0., 1.);
-    float t1 = smoothstep(seed * .45, seed * .45 + .55, m1);
-    float t2 = smoothstep(seed * .45, seed * .45 + .55, m2);
-    vec2 p = mix(mix(p0, p1, t1), p2, t2);
-    float mid = sin(3.14159 * t1) + sin(3.14159 * t2);
-    float a = aRnd.y * 6.2832 + mid * 2.;
-    p += vec2(cos(a), sin(a)) * mid * aRnd.z * uRes.y * .22;
-    float size = mix(mix(s0, s1, t1), uWordDot, t2);
-    vec3 color = mix(mix(c0, uWave, t1), uInk, t2);
+    vec2 p;
+    float size;
+    vec3 color;
+    float sheet = 0.;
+    if (uMorph <= 1.) {
+        float late = mix(seed, aUv.y, .5) * .55;
+        float t = smoothstep(late, late + .45, uMorph);
+        p = mix(p0, mix(loose, paper, isPaper), mix(t * t, t, isPaper));
+        p.x += sin(t * 3.14159) * (aRnd.y - .5) * uRes.y * .16;
+        size = mix(s0, isPaper * mix(12., 22., aRnd.y), t);
+        color = mix(c0, sheetColor, isPaper * t);
+        sheet = isPaper * t;
 
-    // Entrada: los puntos llegan desde afuera de la pantalla.
-    float ti = smoothstep(seed * .5, seed * .5 + .5, uIntro);
-    float ang = aRnd.y * 6.2832;
-    vec2 away = uFace.xy + vec2(cos(ang + (1. - ti) * 1.6), sin(ang + (1. - ti) * 1.6)) * max(uRes.x, uRes.y) * (.35 + .8 * aRnd.w);
-    p = mix(away, p, ti);
-    size = mix(max(size, 1.5), size, ti);
+        float fall = smoothstep(seed * .5, seed * .5 + .5, uIntro);
+        fall = 1. - pow(1. - fall, 2.);
+        p = mix(rain, p, fall);
+        p.x += sin(fall * 3.14159) * sin(seed * 60.) * 60.;
+        size = mix(max(size, 2.), size, fall);
+    } else {
+        float t = smoothstep(seed * .5, seed * .5 + .5, uMorph - 1.);
+        t = 1. - pow(1. - t, 2.);
+        p = mix(rain, word, t);
+        p.x += sin(t * 3.14159) * sin(seed * 60.) * 70.;
+        size = uWordDot;
+        color = uInk;
+        if (isPaper > .5) {
+            p = paper;
+            size = mix(12., 22., aRnd.y);
+            color = sheetColor;
+            sheet = 1.;
+        }
+    }
 
-    // Mouse: empuja, agranda y tiñe de rojo.
+    // Mouse: empuja, agranda y entinta de rojo.
     vec2 d = p - uMouse.xy;
     float r = length(d) + .001;
     float R = clamp(uRes.x * .085, 60., 130.);
     float f = exp(-r * r / (R * R)) * uForce;
-    p += d / r * f * R * .42 * (.55 + .9 * aRnd.w);
+    p += d / r * f * R * .42 * (.55 + .9 * mag);
     size *= 1. + f * .45;
-    color = mix(color, uRed, smoothstep(.12, .5, f));
+    color = mix(color, uRed, smoothstep(.12, .5, f) * (1. - sheet));
 
     // Clic: onda expansiva.
     vec2 q = p - uPulsePos;
     float qr = length(q) + .001;
     float ring = exp(-pow((qr - uPulseAge * 1000.) / 95., 2.)) * exp(-uPulseAge * 1.5);
-    p += q / qr * ring * (60. + 150. * aRnd.w);
-    color = mix(color, uRed, clamp(ring * 1.3, 0., 1.));
+    p += q / qr * ring * (60. + 150. * mag);
+    color = mix(color, uRed, clamp(ring * 1.3, 0., 1.) * (1. - sheet));
 
-    vColor = color;
+    float turn = seed * 6.2832 + uTime * mix(-1.4, 1.4, aRnd.y);
+    float flip = cos(uTime * mix(1.2, 3.4, aRnd.z) + seed * 50.);
+    vSheet = vec4(cos(turn), sin(turn), max(abs(flip), .14), sheet);
+    vColor = flip < 0. ? mix(color, color * vec3(.8, .9, .98), sheet) : color;
     vPx = size * uDpr;
-    vAlpha = mix(1., mix(smoothstep(0., .5, persp), 1., t2), t1);
     vec2 clip = p / uRes * 2. - 1.;
     gl_Position = size < .25 ? vec4(2., 2., 0., 1.) : vec4(clip.x, -clip.y, 0., 1.);
     gl_PointSize = max(vPx, 1.);
@@ -100,26 +123,26 @@ void main() {
 const FRAG = `#version 300 es
 precision highp float;
 in vec3 vColor;
-in float vAlpha;
 in float vPx;
+in vec4 vSheet;
 out vec4 frag;
 void main() {
-    float d = length(gl_PointCoord - .5);
-    float a = (1. - smoothstep(.5 - 1.2 / max(vPx, 2.), .5, d)) * vAlpha;
+    vec2 q = gl_PointCoord - .5;
+    float soft = 1.2 / max(vPx, 2.);
+    float dot_ = 1. - smoothstep(.5 - soft, .5, length(q));
+    vec2 k = abs(vec2(vSheet.x * q.x - vSheet.y * q.y, vSheet.y * q.x + vSheet.x * q.y));
+    vec2 e = k - vec2(.29 * vSheet.z, .4);
+    float paper = 1. - smoothstep(-soft * .5, soft * .5, max(e.x, e.y));
+    float a = mix(dot_, paper, vSheet.w);
     if (a < .01) discard;
     frag = vec4(vColor * a, a);
 }`;
 
 type RGB = [number, number, number];
-const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as RGB;
-
-const PALETTE = {
-    light: { ink: hex('#0e141b'), red: hex('#dc2b08'), white: hex('#ffffff'), wave: hex('#ffffff') },
-    dark: { ink: hex('#cfe8fb'), red: hex('#ff4b26'), white: hex('#cfe8fb'), wave: hex('#3d6280') },
-};
 
 export interface FieldState {
     time: number;
+    scroll: number;
     intro: number;
     morph: number;
     face: { x: number; y: number; w: number; h: number };
@@ -133,6 +156,7 @@ export class ParticleField {
     private wordBuffer: WebGLBuffer;
     private wordStep = 1 / 150;
     private dark = false;
+    private colors: Record<'ink' | 'red' | 'white' | 'paper' | 'paperAlt', RGB>;
     private pulse = { x: 0, y: 0, at: -1e9 };
     private dpr = 1;
     private w = 1;
@@ -146,10 +170,19 @@ export class ParticleField {
         this.gl = gl;
         this.prog = createProgram(gl, VERT, FRAG);
         this.wordBuffer = gl.createBuffer()!;
+        this.colors = this.readColors();
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         this.resize();
     }
+
+    private readColors = () => ({
+        ink: tokenRGB('--dots-ink'),
+        red: tokenRGB('--dots-red'),
+        white: tokenRGB('--dots-shirt'),
+        paper: tokenRGB('--dots-paper'),
+        paperAlt: tokenRGB('--dots-paper-alt'),
+    });
 
     async load(src: string) {
         const img = await loadImage(src);
@@ -186,25 +219,28 @@ export class ParticleField {
     /** Convierte una palabra en posiciones, muestreando el texto dibujado en un canvas 2D. */
     setWord(text: string) {
         const W = 900;
+        const H = 420;
         const c = document.createElement('canvas');
         c.width = W;
-        c.height = 420;
-        const ctx = c.getContext('2d', { willReadFrequently: true })! as CanvasRenderingContext2D & { fontStretch?: string };
-        const font = (px: number) => `900 ${px}px "Anybody Variable", sans-serif`;
-        ctx.fontStretch = 'expanded';
-        ctx.font = font(200);
-        ctx.font = font((200 * W * 0.98) / ctx.measureText(text).width);
+        c.height = H;
+        const ctx = c.getContext('2d', { willReadFrequently: true })!;
+        const setSize = (px: number) => {
+            ctx.font = `900 ${px}px "Archivo Variable", sans-serif`;
+            ctx.fontStretch = 'expanded'; // después de font, que lo reinicia
+        };
+        setSize(200);
+        setSize((200 * W * 0.98) / ctx.measureText(text).width);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
         const m = ctx.measureText(text);
-        ctx.fillText(text, W / 2, 210 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
-        const px = ctx.getImageData(0, 0, W, 420).data;
+        ctx.fillText(text, W / 2, H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+        const px = ctx.getImageData(0, 0, W, H).data;
 
         const step = W * this.wordStep;
         const pts: number[] = [];
-        for (let y = step / 2; y < 420; y += step)
+        for (let y = step / 2; y < H; y += step)
             for (let x = step / 2; x < W; x += step)
-                if (px[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 120) pts.push(x / W - 0.5, (y - 210) / W);
+                if (px[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 120) pts.push(x / W - 0.5, (y - H / 2) / W);
         const n = pts.length / 2;
         if (!n) return;
         const out = new Float32Array(COUNT * 2);
@@ -219,6 +255,7 @@ export class ParticleField {
 
     setDark(dark: boolean) {
         this.dark = dark;
+        this.colors = this.readColors();
         // Redibuja ya mismo, para que la transición de tema capture el color nuevo.
         if (this.lastState && !this.blank) this.draw(this.lastState);
     }
@@ -244,8 +281,7 @@ export class ParticleField {
     }
 
     draw(s: FieldState) {
-        const { gl, prog } = this;
-        const c = this.dark ? PALETTE.dark : PALETTE.light;
+        const { gl, prog, colors: c } = this;
         this.lastState = s;
         this.blank = false;
         gl.clearColor(0, 0, 0, 0);
@@ -254,8 +290,10 @@ export class ParticleField {
         prog.set('uRes', this.w, this.h);
         prog.set('uDpr', this.dpr);
         prog.set('uTime', s.time / 1000);
+        prog.set('uScroll', s.scroll);
         prog.set('uIntro', s.intro);
         prog.set('uMorph', s.morph);
+        prog.set('uPapers', Math.min(240, Math.max(46, (this.w * this.h) / 6200)) / COUNT);
         prog.set('uDark', this.dark ? 1 : 0);
         prog.set('uFace', s.face.x, s.face.y, s.face.w, s.face.h);
         prog.set('uWord', s.word.x, s.word.y, s.word.w);
@@ -267,7 +305,8 @@ export class ParticleField {
         prog.set('uInk', ...c.ink);
         prog.set('uRed', ...c.red);
         prog.set('uWhite', ...c.white);
-        prog.set('uWave', ...c.wave);
+        prog.set('uPaper', ...c.paper);
+        prog.set('uPaperAlt', ...c.paperAlt);
         gl.drawArrays(gl.POINTS, 0, COUNT);
     }
 

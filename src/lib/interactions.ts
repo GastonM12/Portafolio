@@ -1,8 +1,8 @@
-import { coarse, lerp, onFrame, pointer, reduced } from './motion';
+import { coarse, lerp, onFrame, pointer, reduced } from './frame';
 
 /**
  * Interacciones globales del mouse, por delegación:
- *  - .cursor        seguidor que muestra la etiqueta de `data-cursor`
+ *  - .cursor        cruz de registro que sigue al mouse y muestra `data-cursor`
  *  - data-magnetic  el elemento se inclina hacia el puntero
  *  - .fill          el relleno nace en el punto exacto por donde entra el puntero
  */
@@ -12,8 +12,11 @@ export const startInteractions = () => {
     const el = document.createElement('div');
     el.className = 'cursor';
     el.setAttribute('aria-hidden', 'true');
-    const label = document.createElement('span');
-    el.append(label);
+    el.innerHTML =
+        '<svg class="cursor__mark" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="1.5">' +
+        '<circle cx="23" cy="23" r="12" /><path d="M23 0v18M23 28v18M0 23h18M28 23h18" /></svg>' +
+        '<span class="cursor__label"></span>';
+    const label = el.lastElementChild as HTMLElement;
     document.body.append(el);
 
     let magnet: HTMLElement | null = null;

@@ -1,0 +1,105 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { clamp, lerp, pointer, reduced, useFrame } from '../../../lib/frame';
+import { HalftonePrint } from '../../../lib/HalftonePrint';
+import { Project } from '../services/projectsData';
+
+const TIME = 720;
+const LOUPE = 104;
+
+interface Props {
+    projects: Project[];
+    active: number;
+    /** Altura (0 a 1) del título elegido, de donde nacen los puntos. */
+    originY: React.RefObject<number>;
+    alt: string;
+}
+
+/** La prensa: cambia de captura con trama y muestra un cuentahílos bajo el mouse. */
+export const Stage: React.FC<Props> = ({ projects, active, originY, alt }) => {
+    const host = useRef<HTMLDivElement>(null);
+    const print = useRef<HalftonePrint | null>(null);
+    const run = useRef({ from: active, to: active, start: 0, loupe: 0, x: 0, y: 0, dirty: true });
+    const [live, setLive] = useState(false);
+
+    useEffect(() => {
+        // Las diez capturas se bajan recién cuando la sección está por aparecer.
+        let ro: ResizeObserver | undefined;
+        const canvas = document.createElement('canvas');
+        const io = new IntersectionObserver(
+            ([e]) => {
+                if (!e.isIntersecting) return;
+                io.disconnect();
+                host.current!.append(canvas);
+                try {
+                    print.current = new HalftonePrint(canvas, projects.map((p) => p.image), (i) => {
+                        run.current.dirty = true;
+                        if (i === run.current.to) setLive(true);
+                    });
+                } catch {
+                    canvas.remove();
+                    return;
+                }
+                ro = new ResizeObserver(() => {
+                    print.current?.resize();
+                    run.current.dirty = true;
+                });
+                ro.observe(canvas);
+            },
+            { rootMargin: '80% 0px' },
+        );
+        io.observe(host.current!);
+        return () => {
+            io.disconnect();
+            ro?.disconnect();
+            print.current?.destroy();
+            print.current = null;
+            canvas.remove();
+        };
+    }, []);
+
+    useEffect(() => {
+        const r = run.current;
+        if (r.to === active) return;
+        const t = clamp((performance.now() - r.start) / TIME);
+        r.from = t > 0.5 ? r.to : r.from;
+        r.to = active;
+        r.start = performance.now();
+        r.dirty = true;
+    }, [active]);
+
+    useFrame(host, (time) => {
+        const p = print.current;
+        if (!p) return;
+        const r = run.current;
+        const box = host.current!.getBoundingClientRect();
+        const x = (pointer.x - box.left) / box.width;
+        const y = (pointer.y - box.top) / box.height;
+        const over = pointer.inside && x > 0 && x < 1 && y > 0 && y < 1;
+        if (over) {
+            r.x = lerp(r.x, x, r.loupe < 2 ? 1 : 0.3);
+            r.y = lerp(r.y, y, r.loupe < 2 ? 1 : 0.3);
+        }
+        r.loupe = lerp(r.loupe, over ? LOUPE : 0, reduced ? 1 : 0.16);
+        const t = reduced || !p.has(r.to) ? (p.has(r.to) ? 1 : 0) : clamp((time - r.start) / TIME);
+        // Quieto y sin mouse no hay nada que redibujar.
+        if (!r.dirty && t === 1 && r.loupe < 0.5) return;
+        p.draw({
+            from: r.from,
+            to: r.to,
+            t,
+            origin: { x: -0.08, y: originY.current ?? 0.5 },
+            loupe: { x: r.x, y: r.y, r: r.loupe },
+            top: true,
+        });
+        if (t === 1) {
+            r.from = r.to;
+            if (r.loupe < 0.5) r.dirty = false;
+        }
+    });
+
+    return (
+        <div ref={host} className={`stage ${live ? 'is-live' : ''}`}>
+            <img src={projects[active].image} alt={alt} loading="lazy" decoding="async" />
+        </div>
+    );
+};

@@ -1,0 +1,107 @@
+/* ---------- Títulos que llenan la hoja ---------- */
+.fit {
+    position: relative;
+    width: max-content;
+    /* El aire lateral de la primera letra sale del margen: la tinta arranca justo en él. */
+    margin-left: calc(var(--fit-air, 0) * var(--fit-size, 12vw) * -1);
+    color: var(--title-color);
+    font-size: var(--fit-size, 12vw);
+    font-weight: 900;
+    font-stretch: var(--fit-wide, 100%);
+    line-height: 0.86;
+    white-space: nowrap;
+    isolation: isolate;
+}
+
+[data-motion='on'] .fit {
+    font-stretch: var(--wide-min);
+}
+
+[data-motion='on'] .fit.is-in {
+    font-stretch: var(--fit-wide, 100%);
+    transition: font-stretch var(--time-sheet) var(--ease);
+}
+
+/* Nombres cortos: se repiten hasta llenar la línea, con la tinta que se va gastando. */
+.fit__echo {
+    color: var(--color-plate);
+}
+
+.fit__echo + .fit__echo {
+    opacity: 0.55;
+}
+
+/* La segunda tinta. FitText mueve --reg-x y --reg-y según la velocidad del scroll. */
+.fit--plate::before {
+    content: attr(data-text) / '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: var(--title-plate);
+    transform: translate3d(var(--reg-x, 0.022em), var(--reg-y, 0.026em), 0);
+}
+
+/* ---------- Borde de trama ---------- */
+.edge {
+    --cell: clamp(18px, 2vw, 30px);
+    --ink: 1;
+    position: absolute;
+    left: 0;
+    right: 0;
+    /* La última fila queda a caballo del borde, para que no se vea la costura. */
+    bottom: calc(100% - var(--cell) / 2);
+    height: calc(var(--cell) * 6.5);
+    color: var(--color-background);
+    pointer-events: none;
+}
+
+.edge--bottom {
+    top: calc(100% - var(--cell) / 2);
+    bottom: auto;
+    transform: scaleY(-1);
+}
+
+.edge i {
+    --r: calc(var(--cell) * 0.53 * var(--grow) * (0.3 + 0.7 * var(--ink)));
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--i) * var(--cell) / 2);
+    height: var(--cell);
+    background: radial-gradient(circle, currentColor calc(var(--r) - 0.6px), transparent var(--r)) 0 0 / var(--cell) var(--cell);
+}
+
+.edge i:nth-child(even) {
+    background-position: calc(var(--cell) / 2) 0;
+}
+
+/* ---------- Odómetro ---------- */
+.odometer {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+}
+
+.odometer__row {
+    display: flex;
+}
+
+.odometer__window {
+    position: relative;
+    -webkit-text-fill-color: transparent;
+    overflow: hidden;
+    overflow: clip;
+    overflow-clip-margin: 0.02em;
+}
+
+.odometer__reel {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    -webkit-text-fill-color: currentColor;
+    transition: transform 1800ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+[data-motion='off'] .odometer__reel {
+    transition: none;
+}

@@ -8,19 +8,25 @@
   <title>Gaston Mori, desarrollador full stack</title>
   <meta name="description"
     content="Portafolio de Gaston Mori, desarrollador full stack en Santa Fe, Argentina. Aplicaciones web y sistemas ERP con React, Node.js, Laravel y AWS." />
-  <meta name="theme-color" content="#a9d4f5" />
+  <meta name="theme-color" content="#0e141b" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Gaston Mori, desarrollador full stack" />
   <meta property="og:description" content="Aplicaciones web y sistemas ERP con React, Node.js, Laravel y AWS." />
   <meta property="og:url" content="https://portafolio-six-amber-82.vercel.app/" />
   <meta property="og:image" content="https://portafolio-six-amber-82.vercel.app/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script>
-    // Aplica el tema guardado antes del primer render para que no parpadee.
-    try {
-      if (localStorage.getItem('gm-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
-    } catch (e) { }
+    // Tema y movimiento se deciden antes del primer render, para que nada parpadee.
+    (function (d) {
+      var saved = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      if (saved('gm-theme') === 'dark') d.dataset.theme = 'dark';
+      var motion = saved('gm-motion');
+      var asksLess = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      d.dataset.motion = motion || (asksLess ? 'off' : 'on');
+    })(document.documentElement);
   </script>
 </head>
 
