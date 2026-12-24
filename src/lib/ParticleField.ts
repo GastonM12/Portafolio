@@ -1,4 +1,5 @@
 import { tokenRGB } from './frame';
+import { backstage, setType } from './type';
 import { createProgram, loadImage } from './gl';
 
 /**
@@ -232,18 +233,16 @@ export class ParticleField {
         const c = document.createElement('canvas');
         c.width = W;
         c.height = H;
+        backstage().append(c);
         const ctx = c.getContext('2d', { willReadFrequently: true })!;
-        const setSize = (px: number) => {
-            ctx.font = `900 ${px}px "Archivo Variable", sans-serif`;
-            ctx.fontStretch = 'expanded'; // después de font, que lo reinicia
-        };
-        setSize(200);
-        setSize((200 * W * 0.98) / ctx.measureText(text).width);
+        setType(ctx, 200, 125);
+        setType(ctx, (200 * W * 0.98) / ctx.measureText(text).width, 125);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
         const m = ctx.measureText(text);
         ctx.fillText(text, W / 2, H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
         const px = ctx.getImageData(0, 0, W, H).data;
+        c.remove();
 
         const step = W * this.wordStep;
         const pts: number[] = [];

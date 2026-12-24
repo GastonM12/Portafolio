@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { measure } from './useFit';
+import { loadType, measure } from '../lib/type';
 
 /**
  * Un título angosto que al activarse se ensancha hasta donde entra en su
@@ -26,7 +26,7 @@ export const WideLabel: React.FC<{ children: string; max?: number }> = ({ childr
         const ro = new ResizeObserver(fit);
         ro.observe(row);
         let alive = true;
-        document.fonts.load('900 100px "Archivo Variable"').then(() => alive && fit());
+        loadType().then(() => alive && fit());
         return () => {
             alive = false;
             ro.disconnect();

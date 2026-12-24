@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import portrait from '../../../assets/portrait.png';
-import { clamp, lerp, onFrame, pointer, reduced, scroll, smooth } from '../../../lib/frame';
+import { chase, clamp, onFrame, pointer, reduced, scroll, smooth } from '../../../lib/frame';
+import { loadType } from '../../../lib/type';
 import { ParticleField } from '../../../lib/ParticleField';
 
 /** Con la red muy lenta no se espera al retrato más que esto. */
@@ -47,7 +48,7 @@ export const ParticleCanvas: React.FC<Props> = ({ started, dark, word, onLoad })
         let loaded = false;
         const late = window.setTimeout(showPrint, MAX_WAIT);
         f.setDark(document.documentElement.dataset.theme === 'dark');
-        Promise.all([f.load(portrait), document.fonts.load('900 100px "Archivo Variable"')])
+        Promise.all([f.load(portrait), loadType()])
             .then(() => {
                 if (!alive) return;
                 window.clearTimeout(late);
@@ -59,7 +60,7 @@ export const ParticleCanvas: React.FC<Props> = ({ started, dark, word, onLoad })
         canvas.addEventListener('webglcontextlost', showPrint);
 
         let force = 0;
-        const stop = onFrame((time) => {
+        const stop = onFrame((time, dt) => {
             const face = document.getElementById('retrato')?.getBoundingClientRect();
             const end = document.getElementById('contacto')?.getBoundingClientRect();
             const target = document.getElementById('palabra')?.getBoundingClientRect();
@@ -76,7 +77,7 @@ export const ParticleCanvas: React.FC<Props> = ({ started, dark, word, onLoad })
             if (atEnd) morph = 1.0001 + clamp((vh - end.top) / (vh * 0.85)) * 0.9999;
             if (reduced) morph = atEnd ? 2 : 0;
             const wants = pointer.inside && !reduced ? 0.55 + clamp(pointer.speed / 30) * 0.75 : 0;
-            force = lerp(force, wants, 0.09);
+            force = chase(force, wants, 0.09, dt);
             f.draw({
                 time: reduced ? 4000 : time,
                 scroll: scroll.y,
@@ -116,7 +117,7 @@ export const ParticleCanvas: React.FC<Props> = ({ started, dark, word, onLoad })
     };
 
     useEffect(() => {
-        document.fonts.load('900 100px "Archivo Variable"').then(writeWord);
+        loadType().then(writeWord);
     }, [word]);
 
     // En el mismo render que cambia el tema, para que la transición capture los puntos nuevos.

@@ -1,10 +1,12 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
-import { clamp, lerp, pointer, reduced, scroll, useFrame } from '../../../lib/frame';
-import { bearings, measure } from '../../../ui/useFit';
+import { chase, clamp, lerp, pointer, reduced, scroll, useFrame } from '../../../lib/frame';
+import { bearings, loadType, measure } from '../../../lib/type';
 
 const MIN = 62;
 const MID = 100;
 const MAX = 125;
+/** Lo que tarda la palabra en abrirse, en ms. */
+const OPENING = 1200;
 
 interface Props {
     text: string;
@@ -73,14 +75,14 @@ export const StretchWord: React.FC<Props> = ({ text, drift, started, className, 
         const ro = new ResizeObserver(layout);
         ro.observe(el);
         let alive = true;
-        document.fonts.load('900 100px "Archivo Variable"').then(() => alive && layout());
+        loadType().then(() => alive && layout());
         return () => {
             alive = false;
             ro.disconnect();
         };
     }, [text]);
 
-    const paint = (time: number) => {
+    const paint = (time: number, dt = 0) => {
         const el = ref.current;
         const f = fit.current;
         if (!el || !f) return;
@@ -91,8 +93,8 @@ export const StretchWord: React.FC<Props> = ({ text, drift, started, className, 
         const box = el.getBoundingClientRect();
         const dy = pointer.y - (box.top + box.height / 2);
         const near = pointer.inside && !reduced ? Math.exp(-((dy / (f.size * 0.75)) ** 2)) : 0;
-        s.power = lerp(s.power, near, 0.08);
-        if (started && s.open < 1) s.open = Math.min(1, s.open + 0.014);
+        s.power = chase(s.power, near, 0.08, dt);
+        if (started && s.open < 1) s.open = Math.min(1, s.open + dt / OPENING);
         const open = 1 - Math.pow(1 - s.open, 4);
 
         const want = f.em.map((_, i) => {

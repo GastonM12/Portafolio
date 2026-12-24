@@ -132,7 +132,6 @@
     font-stretch: 90%;
     line-height: 1;
     white-space: nowrap;
-    translate: 14px 14px;
     transform: scale(0) rotate(-14deg);
     transform-origin: 0 0;
     transition: transform 320ms var(--ease);

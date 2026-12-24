@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../../content/copy';
-import { clamp, lockScroll, onFrame, reduced } from '../../../lib/frame';
+import { chase, clamp, lockScroll, onFrame, reduced } from '../../../lib/frame';
 import { COUNT } from '../../../lib/ParticleField';
 
 const SEEN = 'gm-seen';
@@ -59,11 +59,11 @@ export const Preloader: React.FC<Props> = ({ loaded, onTear }) => {
         const format = new Intl.NumberFormat(language === 'es' ? 'es-AR' : 'en-US');
         const start = performance.now();
         let shown = 0;
-        const stop = onFrame((now) => {
+        const stop = onFrame((now, dt) => {
             const spent = now - start;
             const ready = isLoaded.current || spent > MAX_TIME;
             const goal = Math.min(spent / MIN_TIME, ready ? 1 : 0.9);
-            shown += (goal - shown) * 0.16;
+            shown = chase(shown, goal, 0.16, dt);
             if (goal === 1 && shown > 0.992) shown = 1;
             const text = format.format(Math.round(COUNT * shown));
             numbers.forEach((n) => {

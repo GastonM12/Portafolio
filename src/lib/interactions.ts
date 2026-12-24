@@ -1,4 +1,7 @@
-import { coarse, lerp, onFrame, pointer, reduced } from './frame';
+import { chase, coarse, onFrame, pointer, reduced } from './frame';
+
+/** Distancia del cartelito al puntero y a los bordes de la ventana. */
+const NEAR = 14;
 
 /**
  * Interacciones globales del mouse, por delegación:
@@ -22,6 +25,8 @@ export const startInteractions = () => {
     let magnet: HTMLElement | null = null;
     let x = 0;
     let y = 0;
+    let wide = 0;
+    let tall = 0;
 
     const origin = (e: PointerEvent) => {
         const fill = (e.target as Element).closest?.<HTMLElement>('.fill');
@@ -37,7 +42,11 @@ export const startInteractions = () => {
         const text = hit?.dataset.cursor ?? '';
         el.classList.toggle('is-on', !!hit);
         el.classList.toggle('is-label', !!text);
-        if (text) label.textContent = text;
+        if (text && text !== label.textContent) {
+            label.textContent = text;
+            wide = label.offsetWidth;
+            tall = label.offsetHeight;
+        }
         const next = (e.target as Element).closest?.<HTMLElement>('[data-magnetic]') ?? null;
         if (next !== magnet) {
             if (magnet) magnet.style.translate = '';
@@ -58,11 +67,15 @@ export const startInteractions = () => {
     document.addEventListener('pointerout', origin);
     document.addEventListener('pointermove', move, { passive: true });
 
-    const stop = onFrame(() => {
+    const stop = onFrame((_, dt) => {
         const k = reduced ? 1 : 0.2;
-        x = lerp(x, pointer.x, k);
-        y = lerp(y, pointer.y, k);
+        x = chase(x, pointer.x, k, dt);
+        y = chase(y, pointer.y, k, dt);
         el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        // Cerca del borde derecho el cartelito se corre, y contra el de abajo sube: siempre se lee entero.
+        const right = Math.min(NEAR, window.innerWidth - x - wide - NEAR);
+        const below = y + tall + NEAR * 2 < window.innerHeight;
+        label.style.translate = `${right}px ${below ? NEAR : -tall - NEAR}px`;
         el.classList.toggle('is-visible', pointer.inside);
     });
 

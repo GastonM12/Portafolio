@@ -72,6 +72,7 @@ Los colores se definen en tres capas en `src/styles/tokens.css`: primitivos, sem
 - **Protagonista:** el retrato. Todo lo demás lo acompaña.
 - **Cantidad.** La guía recomienda uno o dos efectos fuertes y el pedido era tener muchos. Por eso existe la regla de los tres materiales: hay muchos efectos, pero hablan un solo idioma.
 - Micro 160 ms, entradas 600 ms, hojas 900 ms. Una sola curva: `cubic-bezier(.22, 1, .36, 1)`.
+- **Mismo ritmo en cualquier pantalla.** Lo que persigue un valor usa `chase` (`src/lib/frame.ts`), que avanza por tiempo y no por cuadro. Con `lerp` a secas iría al doble de velocidad en una pantalla de 120 Hz.
 - Nada se mueve solo encima de un texto: el papel picado cae por detrás y las cintas avanzan con el scroll.
 - Con «reducir movimiento» activado, o con el botón del pie, el sitio queda quieto y se lee completo.
 
@@ -82,3 +83,10 @@ Los colores se definen en tres capas en `src/styles/tokens.css`: primitivos, sem
 - Los textos cumplen un contraste mínimo de 4,5:1, o 3:1 si son grandes.
 - Los botones y enlaces principales miden al menos 44 px de alto.
 - Sin WebGL, o si el retrato tarda más de seis segundos, aparece el mismo retrato ya impreso como imagen.
+
+## Navegadores
+
+Se probó en Chromium, en Firefox y en WebKit, el motor de Safari y de todos los navegadores del iPhone. Dos diferencias de WebKit están resueltas en `src/lib/type.ts`, y conviene pasar por ahí para medir o dibujar texto:
+
+- **El lienzo no tiene `fontStretch`.** Lee el ancho de letra del estilo del propio `<canvas>`, y solo si está puesto en la página.
+- **No informa el aire lateral de las letras.** Se busca en los píxeles. Sin eso, los títulos grandes no llegan a los márgenes.

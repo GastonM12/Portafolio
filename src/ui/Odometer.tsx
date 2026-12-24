@@ -6,7 +6,8 @@ const DIGITS = '0123456789';
 /** Un número que rueda hasta su valor, como el cuentakilómetros de un camión. */
 export const Odometer: React.FC<{ value: string }> = ({ value }) => {
     const ref = useRef<HTMLSpanElement>(null);
-    const seen = useInView(ref);
+    // Arranca apenas asoma: parado en cero sería un dato falso.
+    const seen = useInView(ref, '0px 0px -2% 0px');
     return (
         <span ref={ref} className="odometer">
             <span className="sr-only">{value}</span>

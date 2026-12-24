@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { clamp, lerp, pointer, reduced, useFrame } from '../../../lib/frame';
+import { chase, clamp, pointer, reduced, useFrame } from '../../../lib/frame';
 import { HalftonePrint } from '../../../lib/HalftonePrint';
 import { Project } from '../services/projectsData';
 
@@ -72,7 +72,7 @@ export const Stage: React.FC<Props> = ({ projects, active, originY, alt }) => {
         r.dirty = true;
     }, [active]);
 
-    useFrame(host, (time) => {
+    useFrame(host, (time, dt) => {
         const p = print.current;
         if (!p) return;
         const r = run.current;
@@ -81,10 +81,11 @@ export const Stage: React.FC<Props> = ({ projects, active, originY, alt }) => {
         const y = (pointer.y - box.top) / box.height;
         const over = pointer.inside && x > 0 && x < 1 && y > 0 && y < 1;
         if (over) {
-            r.x = lerp(r.x, x, r.loupe < 2 ? 1 : 0.3);
-            r.y = lerp(r.y, y, r.loupe < 2 ? 1 : 0.3);
+            const k = r.loupe < 2 ? 1 : 0.3;
+            r.x = chase(r.x, x, k, dt);
+            r.y = chase(r.y, y, k, dt);
         }
-        r.loupe = lerp(r.loupe, over ? LOUPE : 0, reduced ? 1 : 0.16);
+        r.loupe = chase(r.loupe, over ? LOUPE : 0, reduced ? 1 : 0.16, dt);
         const t = reduced || !p.has(r.to) ? (p.has(r.to) ? 1 : 0) : clamp((time - r.start) / TIME);
         // Quieto y sin mouse no hay nada que redibujar.
         if (!r.dirty && t === 1 && r.loupe < 0.5) return;

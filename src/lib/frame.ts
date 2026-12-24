@@ -7,6 +7,8 @@ export const coarse = window.matchMedia('(pointer: coarse)').matches;
 
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/** Acerca `a` hacia `b`. `k` es lo que avanza en 1/60 s, y tarda lo mismo en una pantalla de 60 Hz que en una de 120. */
+export const chase = (a: number, b: number, k: number, dt: number) => lerp(a, b, 1 - Math.pow(1 - k, dt / 16.67));
 export const smooth = (a: number, b: number, v: number) => {
     const t = clamp((v - a) / (b - a));
     return t * t * (3 - 2 * t);
@@ -79,17 +81,17 @@ export const startMotion = () => {
         lenis?.raf(t);
         const y = window.scrollY;
         const k = dt ? 16.67 / dt : 1;
-        scroll.v = lerp(scroll.v, (y - scroll.y) * k, 0.18);
+        scroll.v = chase(scroll.v, (y - scroll.y) * k, 0.18, dt);
         if (Math.abs(scroll.v) < 0.01) scroll.v = 0;
         scroll.y = y;
         if (pointer.inside) {
-            pointer.nx = lerp(pointer.nx, (pointer.x / window.innerWidth) * 2 - 1, 0.07);
-            pointer.ny = lerp(pointer.ny, (pointer.y / window.innerHeight) * 2 - 1, 0.07);
-            pointer.speed = lerp(pointer.speed, Math.hypot(pointer.x - px, pointer.y - py) * k, 0.15);
+            pointer.nx = chase(pointer.nx, (pointer.x / window.innerWidth) * 2 - 1, 0.07, dt);
+            pointer.ny = chase(pointer.ny, (pointer.y / window.innerHeight) * 2 - 1, 0.07, dt);
+            pointer.speed = chase(pointer.speed, Math.hypot(pointer.x - px, pointer.y - py) * k, 0.15, dt);
         } else {
-            pointer.nx = lerp(pointer.nx, 0, 0.04);
-            pointer.ny = lerp(pointer.ny, 0, 0.04);
-            pointer.speed = lerp(pointer.speed, 0, 0.1);
+            pointer.nx = chase(pointer.nx, 0, 0.04, dt);
+            pointer.ny = chase(pointer.ny, 0, 0.04, dt);
+            pointer.speed = chase(pointer.speed, 0, 0.1, dt);
         }
         px = pointer.x;
         py = pointer.y;

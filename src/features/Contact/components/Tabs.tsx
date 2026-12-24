@@ -3,7 +3,7 @@ import * as m from 'motion/react-m';
 import React, { useRef, useState } from 'react';
 import { useCopy } from '../../../content/copy';
 import { copyText } from '../../../lib/copyText';
-import { clamp, coarse, lerp, reduced, scroll, useFrame } from '../../../lib/frame';
+import { chase, clamp, coarse, reduced, scroll, useFrame } from '../../../lib/frame';
 import { useMedia } from '../../../lib/useMedia';
 import { contact } from '../services/contactData';
 
@@ -21,9 +21,9 @@ export const Tabs: React.FC = () => {
     const sway = useRef(0);
 
     // Corre viento: al scrollear se levantan todos.
-    useFrame(row, (time) => {
+    useFrame(row, (time, dt) => {
         if (reduced) return;
-        sway.current = lerp(sway.current, clamp(scroll.v / 30, -1, 1), 0.08);
+        sway.current = chase(sway.current, clamp(scroll.v / 30, -1, 1), 0.08, dt);
         row.current!.style.setProperty('--sway', (sway.current * 16 + Math.sin(time / 900) * 1.4).toFixed(2));
     });
 

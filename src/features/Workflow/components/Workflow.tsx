@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import image from '../../../assets/projects/ecommerce.webp';
 import { useCopy } from '../../../content/copy';
-import { clamp, lerp, reduced, smooth, useFrame } from '../../../lib/frame';
+import { chase, clamp, lerp, reduced, smooth, useFrame } from '../../../lib/frame';
 import { HalftonePrint } from '../../../lib/HalftonePrint';
 import { Edge } from '../../../ui/Edge';
 import { getWorkflowSteps } from '../services/workflowData';
@@ -50,14 +50,14 @@ export const Workflow: React.FC = () => {
         };
     }, []);
 
-    useFrame(body, () => {
+    useFrame(body, (_, dt) => {
         const items = [...steps.current!.children].map((el) => el.getBoundingClientRect());
         const line = window.innerHeight * 0.62;
         const active = clamp(items.filter((r) => r.top < line).length - 1, 0, items.length - 1);
         if (active !== current) setCurrent(active);
 
         const goal = clamp((line - items[0].top) / (items[items.length - 1].top + items[items.length - 1].height * 0.55 - items[0].top));
-        at.current = reduced ? 1 : lerp(at.current, goal, 0.14);
+        at.current = reduced ? 1 : chase(at.current, goal, 0.14, dt);
         const p = at.current;
         // Entre paso y paso la trama se afina de forma pareja a la vista: escala logarítmica.
         const k = clamp(p / 0.82) * (SCREENS.length - 1);
