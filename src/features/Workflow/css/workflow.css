@@ -55,6 +55,11 @@
     opacity: 1;
 }
 
+/* Sin WebGL la lámina es la foto: no hay puntos que contar. */
+.no-gl .workflow figcaption {
+    display: none;
+}
+
 .workflow figcaption {
     display: flex;
     flex-wrap: wrap;

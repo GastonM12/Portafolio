@@ -30,19 +30,47 @@ Todo lo que se mueve es papel, tinta o punto. Si un efecto no es ninguno de los 
 
 Una sola familia: **Archivo**, de la fundición argentina Omnibus-Type. Es variable en peso y en ancho (62 a 125). Los títulos se componen como en los afiches de tipos de madera: la altura es fija y cambia el ancho de letra hasta que la línea llena la hoja.
 
+Los nombres muy cortos se repiten como un eco en tintas más claras (Ray). El eco es decorativo: un lector de pantalla lee el nombre una sola vez.
+
 ## Color
 
 Papel celeste, tinta negra y tinta roja. El rojo sale del vivo de la chomba de la foto. El blanco es papel sin imprimir.
 
+El tema oscuro es papel negro. Las secciones cambian de papel, pero los afiches de la trayectoria siguen de color, porque son impresos pegados en la pared. La sección de proyectos es roja en los dos temas.
+
+Los colores se definen en tres capas en `src/styles/tokens.css`: primitivos, semánticos y de componente. Fuera de ese archivo no hay colores sueltos.
+
 ## Formas
 
 - El papel tiene esquinas rectas.
-- Los calcos son redondos o pastilla.
+- Los calcos son redondos, pastilla o estrella de oferta.
 - No hay un punto intermedio, ni sombras difuminadas.
+
+## Sección por sección
+
+| Sección | Idea | Qué se puede hacer |
+|---|---|---|
+| Portada | GASTON se imprime detrás del retrato y MORI adelante. La presentación va en la banda negra, para no escribir sobre la cara. | Mover los puntos, hacerlos explotar con un clic |
+| Perfil | El texto se entinta a medida que se lee, con viñetas en lugar de íconos | |
+| Trayectoria | Cada trabajo es un afiche que tapa al anterior | |
+| Proyectos | Una prensa: la captura nueva se imprime sobre la vieja | Mirar la trama con la lupa, recorrer la lista con las flechas |
+| Herramientas | Calcos con peso real | Agarrarlos, tirarlos, separarlos por grupo |
+| Cómo trabajo | Una sola captura que gana definición en cada paso | |
+| Formación | Los cursos van en cintas que avanzan con el scroll | |
+| Contacto | Los puntos vuelven y escriben HOLA | Arrancar papelitos, copiar el correo, abrir el chat |
 
 ## Movimiento
 
 - **Protagonista:** el retrato. Todo lo demás lo acompaña.
+- **Cantidad.** La guía recomienda uno o dos efectos fuertes y el pedido era tener muchos. Por eso existe la regla de los tres materiales: hay muchos efectos, pero hablan un solo idioma.
 - Micro 160 ms, entradas 600 ms, hojas 900 ms. Una sola curva: `cubic-bezier(.22, 1, .36, 1)`.
-- Nada se mueve solo encima de un texto. Las cintas avanzan con el scroll.
+- Nada se mueve solo encima de un texto: el papel picado cae por detrás y las cintas avanzan con el scroll.
 - Con «reducir movimiento» activado, o con el botón del pie, el sitio queda quieto y se lee completo.
+
+## Para que lo use cualquiera
+
+- Nada importante depende de arrastrar: siempre hay un clic o una tecla que hace lo mismo.
+- El calco del chat no aparece donde taparía los botones de contacto. Ahí hay una fila fija que lo abre.
+- Los textos cumplen un contraste mínimo de 4,5:1, o 3:1 si son grandes.
+- Los botones y enlaces principales miden al menos 44 px de alto.
+- Sin WebGL, o si el retrato tarda más de seis segundos, aparece el mismo retrato ya impreso como imagen.

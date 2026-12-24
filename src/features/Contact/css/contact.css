@@ -7,16 +7,8 @@
     height: calc((100vw - 2 * var(--gutter)) * 0.235);
 }
 
-.contact__word span {
+html:not(.no-gl) .contact__word .fit {
     display: none;
-}
-
-.no-gl .contact__word span {
-    display: block;
-    font-size: 26vw;
-    font-weight: 900;
-    font-stretch: var(--wide-max);
-    line-height: 0.8;
 }
 
 .contact__body {

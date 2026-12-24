@@ -71,6 +71,8 @@
     color: var(--tinta-900);
     outline: var(--line) solid var(--tinta-900);
     outline-offset: -2px;
+    /* Borde de papel, como el calco: lo separa de las hojas oscuras. */
+    box-shadow: 0 0 0 3px var(--papel);
     --ring: var(--tinta-900);
 }
 

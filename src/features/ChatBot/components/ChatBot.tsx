@@ -106,7 +106,7 @@ export const ChatBot: React.FC<Props> = ({ open, setOpen }) => {
                         className="chat__panel"
                         data-lenis-prevent
                         initial={{ y: 60, rotate: 4, clipPath: 'inset(100% 0% 0% 0%)' }}
-                        animate={{ y: 0, rotate: 0, clipPath: 'inset(0% 0% 0% 0%)' }}
+                        animate={{ y: 0, rotate: 0, clipPath: 'inset(-2% -2% -2% -2%)' }}
                         exit={{ y: 60, rotate: 3, clipPath: 'inset(100% 0% 0% 0%)', transition: { duration: 0.24, ease: [0.7, 0, 0.84, 0] } }}
                         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                     >

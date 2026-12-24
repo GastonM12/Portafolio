@@ -44,7 +44,7 @@ void main() {
     float cell = uFace.z / ${COLS}.;
     vec2 p0 = uFace.xy + (aUv - .5) * uFace.zw + depth * uMouse.zw * uFace.z * .045;
     p0 += vec2(sin(uTime * .7 + aUv.y * 7.), cos(uTime * .6 + aUv.x * 7.)) * cell * .25;
-    float s0 = cell * sqrt(mix(aTone.y, aTone.x, uDark)) * 1.34
+    float s0 = cell * sqrt(mix(aTone.y, aTone.x, uDark)) * mix(1.22, 1.32, uDark)
         * (1. + .1 * sin(uTime * 1.6 - aUv.y * 14. + aUv.x * 5.));
     vec3 c0 = aTone.z > .9 ? uRed : aTone.z > .3 ? uWhite : uInk;
 
@@ -117,7 +117,8 @@ void main() {
     vPx = size * uDpr;
     vec2 clip = p / uRes * 2. - 1.;
     gl_Position = size < .25 ? vec4(2., 2., 0., 1.) : vec4(clip.x, -clip.y, 0., 1.);
-    gl_PointSize = max(vPx, 1.);
+    // Un poco más grande que el punto, para suavizar el borde sin comerle superficie.
+    gl_PointSize = max(vPx, 1.5) + 1.5;
 }`;
 
 const FRAG = `#version 300 es
@@ -127,9 +128,11 @@ in float vPx;
 in vec4 vSheet;
 out vec4 frag;
 void main() {
-    vec2 q = gl_PointCoord - .5;
-    float soft = 1.2 / max(vPx, 2.);
-    float dot_ = 1. - smoothstep(.5 - soft, .5, length(q));
+    // Los puntos de menos de un píxel y medio no se achican más: se aclaran, y el tono queda igual.
+    float px = max(vPx, 1.5);
+    vec2 q = (gl_PointCoord - .5) * (px + 1.5) / px;
+    float soft = 1.2 / max(px, 2.);
+    float dot_ = (1. - smoothstep(-soft * .5, soft * .5, length(q) - .5)) * min(1., vPx * vPx / (px * px));
     vec2 k = abs(vec2(vSheet.x * q.x - vSheet.y * q.y, vSheet.y * q.x + vSheet.x * q.y));
     vec2 e = k - vec2(.29 * vSheet.z, .4);
     float paper = 1. - smoothstep(-soft * .5, soft * .5, max(e.x, e.y));
@@ -303,7 +306,7 @@ export class ParticleField {
         prog.set('uDark', this.dark ? 1 : 0);
         prog.set('uFace', s.face.x, s.face.y, s.face.w, s.face.h);
         prog.set('uWord', s.word.x, s.word.y, s.word.w);
-        prog.set('uWordDot', s.word.w * this.wordStep * 0.92);
+        prog.set('uWordDot', s.word.w * this.wordStep * 0.8);
         prog.set('uMouse', s.mouse.x, s.mouse.y, s.mouse.nx, s.mouse.ny);
         prog.set('uForce', s.mouse.force);
         prog.set('uPulsePos', this.pulse.x, this.pulse.y);

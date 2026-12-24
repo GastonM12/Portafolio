@@ -34,7 +34,8 @@ export const Contact: React.FC<{ onAsk: () => void }> = ({ onAsk }) => {
             </h2>
             {/* La palabra la escriben los puntos del retrato (ParticleCanvas). */}
             <div id="palabra" className="contact__word" role="img" aria-label={t.contact.word}>
-                <span aria-hidden="true">{t.contact.word}</span>
+                {/* Solo se ve si no hay WebGL. */}
+                <FitText size={() => 0}>{t.contact.word}</FitText>
             </div>
             <div className="contact__body">
                 <p className="contact__text">{reduced ? t.contact.textStill : t.contact.text}</p>

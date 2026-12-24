@@ -1,5 +1,4 @@
 import React from 'react';
-import photo from '../../../assets/gaston.webp';
 import { useCopy } from '../../../content/copy';
 import { coarse } from '../../../lib/frame';
 import { goTo } from '../../../lib/goTo';
@@ -18,9 +17,7 @@ export const Hero: React.FC<{ started: boolean }> = ({ started }) => {
                     <span>{t.hero.place}</span>
                 </p>
                 <StretchWord text="GASTON" drift={-1} started={started} className="hero__first" />
-                <div id="retrato" className="hero__portrait" role="img" aria-label={t.hero.portrait}>
-                    <img src={photo} alt="" width="360" height="360" />
-                </div>
+                <div id="retrato" className="hero__portrait" role="img" aria-label={t.hero.portrait} />
                 <StretchWord text="MORI" drift={1} started={started} className="hero__last">
                     <b className="hero__hint">{coarse ? t.hero.hintTouch : t.hero.hint}</b>
                 </StretchWord>

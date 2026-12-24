@@ -3,6 +3,9 @@ import portrait from '../../../assets/portrait.png';
 import { clamp, lerp, onFrame, pointer, reduced, scroll, smooth } from '../../../lib/frame';
 import { ParticleField } from '../../../lib/ParticleField';
 
+/** Con la red muy lenta no se espera al retrato más que esto. */
+const MAX_WAIT = 6000;
+
 interface Props {
     started: boolean;
     dark: boolean;
@@ -24,8 +27,11 @@ export const ParticleCanvas: React.FC<Props> = ({ started, dark, word, onLoad })
         // El canvas se crea acá adentro para que cada montaje tenga su propio contexto WebGL.
         const canvas = document.createElement('canvas');
         host.current!.append(canvas);
-        // Sin WebGL (o si falla en el camino) queda la foto, y la página sigue igual.
-        const showPhoto = () => {
+        let alive = true;
+        // Sin WebGL, si algo falla o si tarda demasiado, va el retrato ya impreso y la página sigue igual.
+        const showPrint = () => {
+            if (!alive) return;
+            alive = false;
             canvas.remove();
             document.documentElement.classList.add('no-gl');
             onLoad();
@@ -34,22 +40,23 @@ export const ParticleCanvas: React.FC<Props> = ({ started, dark, word, onLoad })
         try {
             f = new ParticleField(canvas);
         } catch {
-            showPhoto();
+            showPrint();
             return;
         }
         field.current = f;
         let loaded = false;
-        let alive = true;
+        const late = window.setTimeout(showPrint, MAX_WAIT);
         f.setDark(document.documentElement.dataset.theme === 'dark');
         Promise.all([f.load(portrait), document.fonts.load('900 100px "Archivo Variable"')])
             .then(() => {
                 if (!alive) return;
+                window.clearTimeout(late);
                 writeWord();
                 loaded = true;
                 onLoad();
             })
-            .catch(() => alive && showPhoto());
-        canvas.addEventListener('webglcontextlost', () => alive && showPhoto());
+            .catch(showPrint);
+        canvas.addEventListener('webglcontextlost', showPrint);
 
         let force = 0;
         const stop = onFrame((time) => {
@@ -61,7 +68,7 @@ export const ParticleCanvas: React.FC<Props> = ({ started, dark, word, onLoad })
             const vh = window.innerHeight;
             const atTop = cover.top > 0;
             const atEnd = end.top < vh && end.bottom > 0;
-            if (!loaded || !begin.current || (!atTop && !atEnd)) {
+            if (!alive || !loaded || !begin.current || (!atTop && !atEnd)) {
                 f.clear();
                 return;
             }
@@ -93,6 +100,7 @@ export const ParticleCanvas: React.FC<Props> = ({ started, dark, word, onLoad })
         window.addEventListener('pointerdown', click, { passive: true });
         return () => {
             alive = false;
+            window.clearTimeout(late);
             stop();
             ro.disconnect();
             window.removeEventListener('pointerdown', click);
