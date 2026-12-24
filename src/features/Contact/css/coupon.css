@@ -1,0 +1,211 @@
+/* ---------- El cupón ----------
+   Una parte de la misma hoja, marcada con línea de puntos. Al cortarlo se
+   despega y abajo aparece el afiche rojo que estaba pegado antes. */
+.coupon {
+    position: relative;
+    margin-top: clamp(44px, 4.6vw, 76px);
+}
+
+.coupon::before {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    background: var(--color-plate);
+}
+
+.coupon__line {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.coupon__dots {
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.coupon__dots rect {
+    fill: none;
+    stroke: var(--color-foreground);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 0 13;
+}
+
+.coupon__line span {
+    position: absolute;
+    top: 0;
+    left: clamp(18px, 3vw, 48px);
+    z-index: 2;
+    padding: 0 0.7em;
+    background: var(--color-background);
+    font-size: var(--size-md);
+    font-weight: 700;
+    font-stretch: 88%;
+    line-height: 1.3;
+    translate: 0 -50%;
+}
+
+/* El recorte pasa por el medio de los puntos: la otra mitad queda en el cupón. */
+.coupon__paper {
+    position: relative;
+    padding: clamp(30px, 3.6vw, 60px) clamp(18px, 3vw, 48px) clamp(26px, 3vw, 48px);
+    background: var(--color-background);
+    overflow: clip;
+}
+
+.coupon__text {
+    max-width: 30em;
+    font-size: clamp(27px, 3.3vw, 52px);
+    font-weight: 800;
+    font-stretch: 78%;
+    line-height: 1.5;
+}
+
+.coupon__keep {
+    white-space: nowrap;
+}
+
+/* La coma y el punto van pegados a la palabra, como en cualquier oración. */
+.coupon__keep .blank {
+    --gap: 0.03em;
+    margin-right: 0.02em;
+}
+
+.coupon__send {
+    --button-fg: var(--color-foreground);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: clamp(24px, 2.6vw, 40px);
+}
+
+.coupon__send .button {
+    --button-ink: var(--color-foreground);
+    --button-ink-fg: var(--color-background);
+}
+
+/* ---------- Los espacios para completar ---------- */
+.blank {
+    --gap: 0.1em;
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    line-height: 1.2;
+}
+
+/* Copia invisible de lo escrito: le da el ancho y la línea de base al espacio.
+   Con overflow: hidden perdería la línea de base y la palabra quedaría flotando. */
+.blank__size {
+    display: block;
+    padding: 0 var(--gap) 0 0.1em;
+    white-space: pre;
+    visibility: hidden;
+}
+
+/* La zona táctil es más alta que la letra, al menos 44 px, pero la caja del texto
+   mide justo un renglón: así cae en la misma línea de base en cualquier navegador. */
+.blank :is(input, select) {
+    --grow: max(0px, (46px - 1.2em) / 2);
+    position: absolute;
+    top: calc(var(--grow) * -1);
+    left: 0;
+    width: 100%;
+    height: calc(100% + var(--grow) * 2);
+    margin: 0;
+    padding: var(--grow) var(--gap) var(--grow) 0.1em;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--color-accent);
+    font: inherit;
+    text-overflow: ellipsis;
+    appearance: none;
+}
+
+/* Sin completar va en letra fina: todavía no está impreso. */
+.blank:not(.is-filled) {
+    font-weight: 500;
+}
+
+.blank input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+}
+
+/* La línea de puntos se cierra cuando hay algo escrito. */
+.blank::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -0.04em;
+    height: 0.1em;
+    --dot: 0.05em;
+    background: radial-gradient(circle, var(--color-foreground) calc(var(--dot) - 0.4px), transparent var(--dot)) 0 50% / 0.19em 100% repeat-x;
+    pointer-events: none;
+    transition: --dot 420ms var(--ease);
+}
+
+.blank:is(.is-filled, :focus-within)::after {
+    --dot: 0.16em;
+}
+
+.blank :focus-visible {
+    outline: none;
+}
+
+.blank:focus-within {
+    background: var(--color-surface);
+    outline: 3px solid var(--ring);
+    outline-offset: 0;
+}
+
+.blank--pick .blank__size,
+.blank--pick select {
+    padding-right: calc(var(--gap) + 0.58em);
+    cursor: pointer;
+}
+
+.blank--pick::before {
+    content: '';
+    position: absolute;
+    right: var(--gap);
+    top: 50%;
+    width: 0.44em;
+    height: 0.26em;
+    background: var(--color-foreground);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    pointer-events: none;
+}
+
+.blank option {
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    font-size: var(--size-md);
+    font-weight: 600;
+}
+
+/* ---------- El corte: el cupón se desprende hacia abajo ---------- */
+[data-motion='on'] .coupon__paper {
+    transition: transform var(--time-enter) var(--ease);
+}
+
+[data-motion='on'] .coupon:not(.is-cut):has(.coupon__send a:is(:hover, :focus-visible)) .coupon__paper {
+    transform: translate(4px, 10px) rotate(0.45deg);
+}
+
+[data-motion='on'] .coupon.is-cut .coupon__paper {
+    transform: translate(10px, 30px) rotate(-1.7deg);
+}
+
+@media (max-width: 480px) {
+    .coupon__send .button {
+        width: 100%;
+    }
+
+    .coupon__line span {
+        font-size: var(--size-sm);
+    }
+}

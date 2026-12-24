@@ -6,6 +6,7 @@ import { copyText } from '../../../lib/copyText';
 import { reduced } from '../../../lib/frame';
 import { FitText } from '../../../ui/FitText';
 import { contact } from '../services/contactData';
+import { Coupon } from './Coupon';
 
 export const Contact: React.FC<{ onAsk: () => void }> = ({ onAsk }) => {
     const { t } = useCopy();
@@ -39,6 +40,7 @@ export const Contact: React.FC<{ onAsk: () => void }> = ({ onAsk }) => {
             </div>
             <div className="contact__body">
                 <p className="contact__text">{reduced ? t.contact.textStill : t.contact.text}</p>
+                <Coupon />
                 <div className="contact__mail">
                     <a href={`mailto:${contact.email}`}>
                         <FitText size={(w) => w * 0.075}>{contact.email}</FitText>

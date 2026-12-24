@@ -16,6 +16,14 @@ Notas de diseño: de dónde sale cada decisión y qué reglas sigue el sitio.
 2. **Hoja de ruta.** El scroll es un viaje de camión y cada sección, una parada con remito. Muy atada a un solo trabajo. Sobrevive como ilustración en el afiche de GIAMA.
 3. **El sistema.** El portafolio se maneja como un ERP, con tablas y filtros. Honesta pero fría: muestra el producto y esconde a la persona.
 
+## Referencias
+
+Se miraron con el sitio ya armado, para compararlo con lo que hoy se destaca. Salen de la [galería de Framer](https://www.framer.com/community/gallery/categories/portfolio/).
+
+- **Se tomó.** De [Hey Adam](https://www.framer.com/community/gallery/hey-adam/), el contacto como una oración para completar. Acá es un cupón para recortar.
+- **Coincide con lo que ya estaba.** El nombre gigante que cruza la foto ([Luuk Wallshot](https://www.framer.com/community/gallery/luuk-wallshot/)), los bordes de sección con forma propia ([Cactus District](https://www.framer.com/community/gallery/cactus-district/)) y la letra variable para jugar ([Muhittin Güneş](https://www.framer.com/community/gallery/muhittin-g-ne/)).
+- **Se descartó.** El collage de papeles sueltos alrededor del texto ([Valentin Lauzier](https://www.framer.com/community/gallery/valentin-lauzier-v26/)): acá competiría con el retrato.
+
 ## Regla de los tres materiales
 
 Todo lo que se mueve es papel, tinta o punto. Si un efecto no es ninguno de los tres, no entra.
@@ -24,7 +32,7 @@ Todo lo que se mueve es papel, tinta o punto. Si un efecto no es ninguno de los 
 |---|---|---|
 | **Punto** | Forma, se deshace, crece | Retrato, bordes entre secciones, cambio de tema, paso entre proyectos, proceso |
 | **Tinta** | Se corre de registro, entinta desde donde entra el mouse | Títulos, botones, texto del perfil |
-| **Papel** | Se arranca, se pega encima, cae | Carga, papel picado, trayectoria, cintas, papelitos del contacto |
+| **Papel** | Se arranca, se recorta, se pega encima, cae | Carga, papel picado, trayectoria, cintas, cupón y papelitos del contacto |
 
 ## Tipografía
 
@@ -57,7 +65,7 @@ Los colores se definen en tres capas en `src/styles/tokens.css`: primitivos, sem
 | Herramientas | Calcos con peso real | Agarrarlos, tirarlos, separarlos por grupo |
 | Cómo trabajo | Una sola captura que gana definición en cada paso | |
 | Formación | Los cursos van en cintas que avanzan con el scroll | |
-| Contacto | Los puntos vuelven y escriben HOLA | Arrancar papelitos, copiar el correo, abrir el chat |
+| Contacto | Los puntos vuelven y escriben HOLA. Un cupón arma el mensaje y, al cortarlo, asoma el afiche rojo que estaba pegado abajo | Completar el cupón, arrancar papelitos, copiar el correo, abrir el chat |
 
 ## Movimiento
 

@@ -12,6 +12,7 @@ El portafolio es un afiche callejero que está vivo: un «se ofrece» en papel c
 - **Títulos que llenan la hoja.** Archivo es una tipografía variable: cada línea elige el ancho de letra justo para ocupar todo el renglón, como en los afiches de tipos de madera.
 - **Una prensa para los proyectos.** El cambio de captura se imprime con trama, y el mouse funciona como la lupa de un imprentero.
 - **Calcos con peso.** Las herramientas caen, se apilan y se pueden agarrar y tirar.
+- **Un cupón para recortar.** Se completa como una oración y abre WhatsApp o el correo con el mensaje ya escrito. El sitio no guarda esos datos.
 - **Papelitos para arrancar.** Cada uno copia el correo o el teléfono.
 - **Un chat** que contesta con los datos del CV (Gemini, desde una función de Vercel).
 - Español e inglés, tema claro y oscuro, y un botón para quitar los efectos. También respeta «reducir movimiento» del sistema.
