@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { clamp, lerp, pointer, reduced, scroll, useFrame } from '../../../lib/frame';
 import { bearings, measure } from '../../../ui/useFit';
 
@@ -36,8 +36,15 @@ const advance = ([a, b, c]: number[], wide: number) =>
  */
 export const StretchWord: React.FC<Props> = ({ text, drift, started, className, children }) => {
     const ref = useRef<HTMLDivElement>(null);
+    // Se vigila el afiche y no la palabra: ella se corre de costado y, fuera de la
+    // pantalla, dejaría de dibujarse y no volvería.
+    const sheet = useRef<Element | null>(null);
     const fit = useRef<Fit | null>(null);
     const state = useRef({ power: 0, open: reduced ? 1 : 0, last: [] as number[] });
+
+    useLayoutEffect(() => {
+        sheet.current = ref.current!.parentElement;
+    }, []);
 
     useEffect(() => {
         const el = ref.current!;
@@ -78,7 +85,7 @@ export const StretchWord: React.FC<Props> = ({ text, drift, started, className, 
         const f = fit.current;
         if (!el || !f) return;
         const s = state.current;
-        const shift = reduced ? 0 : (scroll.y / window.innerHeight) * drift * window.innerWidth * 0.34;
+        const shift = reduced ? 0 : clamp(scroll.y / window.innerHeight) * drift * window.innerWidth * 0.34;
         el.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
 
         const box = el.getBoundingClientRect();
@@ -116,7 +123,7 @@ export const StretchWord: React.FC<Props> = ({ text, drift, started, className, 
         });
     };
 
-    useFrame(ref, reduced ? () => {} : paint, [text, started]);
+    useFrame(sheet, reduced ? () => {} : paint, [text, started]);
 
     return (
         <div ref={ref} className={`word ${className}`} aria-hidden="true">
