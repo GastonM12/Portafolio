@@ -1,6 +1,6 @@
 # Portafolio de Gaston Mori
 
-El portafolio es un afiche callejero que está vivo: un «se ofrece» en papel celeste y tinta roja, con un retrato hecho de 31.840 puntos que reaccionan al mouse.
+El portafolio es un afiche callejero que está vivo: un «se ofrece» en papel celeste y tinta roja, con un retrato hecho de 31.840 puntos que explotan con un clic.
 
 **[Ver el sitio](https://portafolio-six-amber-82.vercel.app)**
 

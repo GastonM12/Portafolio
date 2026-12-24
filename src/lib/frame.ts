@@ -49,7 +49,7 @@ export const onFrame = (fn: Frame) => {
 
 /* ---------- Puntero y scroll compartidos ---------- */
 
-export const pointer = { x: -9999, y: -9999, nx: 0, ny: 0, inside: false, speed: 0 };
+export const pointer = { x: -9999, y: -9999, inside: false, speed: 0 };
 export const scroll = { y: 0, v: 0 };
 let lenis: Lenis | null = null;
 
@@ -85,12 +85,8 @@ export const startMotion = () => {
         if (Math.abs(scroll.v) < 0.01) scroll.v = 0;
         scroll.y = y;
         if (pointer.inside) {
-            pointer.nx = chase(pointer.nx, (pointer.x / window.innerWidth) * 2 - 1, 0.07, dt);
-            pointer.ny = chase(pointer.ny, (pointer.y / window.innerHeight) * 2 - 1, 0.07, dt);
             pointer.speed = chase(pointer.speed, Math.hypot(pointer.x - px, pointer.y - py) * k, 0.15, dt);
         } else {
-            pointer.nx = chase(pointer.nx, 0, 0.04, dt);
-            pointer.ny = chase(pointer.ny, 0, 0.04, dt);
             pointer.speed = chase(pointer.speed, 0, 0.1, dt);
         }
         px = pointer.x;

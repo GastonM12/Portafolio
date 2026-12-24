@@ -87,7 +87,7 @@ export const ParticleCanvas: React.FC<Props> = ({ started, dark, word, onLoad })
                 papers: !reduced,
                 face: { x: face.left + face.width / 2, y: face.top + face.height / 2, w: face.width, h: face.height },
                 word: { x: target.left + target.width / 2, y: target.top + target.height / 2, w: target.width },
-                mouse: { x: pointer.x, y: pointer.y, nx: pointer.nx, ny: pointer.ny, force },
+                mouse: { x: pointer.x, y: pointer.y, force },
             });
         });
 

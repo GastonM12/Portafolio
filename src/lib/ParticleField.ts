@@ -21,9 +21,9 @@ layout(location=0) in vec2 aUv;
 layout(location=1) in vec3 aTone;
 layout(location=2) in vec4 aRnd;
 layout(location=3) in vec2 aWord;
-uniform vec2 uRes, uPulsePos;
+uniform vec2 uRes, uPulsePos, uMouse;
 uniform float uDpr, uTime, uIntro, uMorph, uDark, uForce, uPulseAge, uWordDot, uScroll, uPapers;
-uniform vec4 uFace, uMouse;
+uniform vec4 uFace;
 uniform vec3 uWord, uInk, uRed, uWhite, uPaper, uPaperAlt;
 out vec3 vColor;
 out float vPx;
@@ -37,13 +37,9 @@ void main() {
     float pick = fract(seed * 43.7);
     vec3 sheetColor = pick > .6 ? uRed : pick > .42 ? uPaperAlt : uPaper;
 
-    // 1. Retrato: un relieve inventado (cabeza, nariz, hombros) para que gire con el mouse.
-    vec2 h = (aUv - vec2(.47, .28)) / vec2(.23, .28);
-    vec2 n = (aUv - vec2(.47, .33)) / vec2(.05, .10);
-    float depth = sqrt(max(0., 1. - dot(h, h))) + exp(-dot(n, n)) * .4
-        + .35 * exp(-pow((aUv.x - .5) / .4, 2.)) * smoothstep(.45, .6, aUv.y);
+    // 1. Retrato.
     float cell = uFace.z / ${COLS}.;
-    vec2 p0 = uFace.xy + (aUv - .5) * uFace.zw + depth * uMouse.zw * uFace.z * .045;
+    vec2 p0 = uFace.xy + (aUv - .5) * uFace.zw;
     p0 += vec2(sin(uTime * .7 + aUv.y * 7.), cos(uTime * .6 + aUv.x * 7.)) * cell * .25;
     float s0 = cell * sqrt(mix(aTone.y, aTone.x, uDark)) * mix(1.22, 1.32, uDark)
         * (1. + .1 * sin(uTime * 1.6 - aUv.y * 14. + aUv.x * 5.));
@@ -66,9 +62,12 @@ void main() {
     float size;
     vec3 color;
     float sheet = 0.;
+    // Cuánto le hace caso al mouse. Los puntos del retrato, nada: se deformaba la cara.
+    float react = 1.;
     if (uMorph <= 1.) {
         float late = mix(seed, aUv.y, .5) * .55;
         float t = smoothstep(late, late + .45, uMorph);
+        react = t;
         p = mix(p0, mix(loose, paper, isPaper), mix(t * t, t, isPaper));
         p.x += sin(t * 3.14159) * (aRnd.y - .5) * uRes.y * .16;
         size = mix(s0, isPaper * mix(12., 22., aRnd.y), t);
@@ -96,10 +95,10 @@ void main() {
     }
 
     // Mouse: empuja, agranda y entinta de rojo.
-    vec2 d = p - uMouse.xy;
+    vec2 d = p - uMouse;
     float r = length(d) + .001;
     float R = clamp(uRes.x * .085, 60., 130.);
-    float f = exp(-r * r / (R * R)) * uForce;
+    float f = exp(-r * r / (R * R)) * uForce * react;
     p += d / r * f * R * .42 * (.55 + .9 * mag);
     size *= 1. + f * .45;
     color = mix(color, uRed, smoothstep(.12, .5, f) * (1. - sheet));
@@ -153,7 +152,7 @@ export interface FieldState {
     papers: boolean;
     face: { x: number; y: number; w: number; h: number };
     word: { x: number; y: number; w: number };
-    mouse: { x: number; y: number; nx: number; ny: number; force: number };
+    mouse: { x: number; y: number; force: number };
 }
 
 export class ParticleField {
@@ -306,7 +305,7 @@ export class ParticleField {
         prog.set('uFace', s.face.x, s.face.y, s.face.w, s.face.h);
         prog.set('uWord', s.word.x, s.word.y, s.word.w);
         prog.set('uWordDot', s.word.w * this.wordStep * 0.8);
-        prog.set('uMouse', s.mouse.x, s.mouse.y, s.mouse.nx, s.mouse.ny);
+        prog.set('uMouse', s.mouse.x, s.mouse.y);
         prog.set('uForce', s.mouse.force);
         prog.set('uPulsePos', this.pulse.x, this.pulse.y);
         prog.set('uPulseAge', Math.min(20, (s.time - this.pulse.at) / 1000));

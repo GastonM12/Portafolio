@@ -60,7 +60,7 @@ Los colores se definen en tres capas en `src/styles/tokens.css`: primitivos, sem
 
 | Sección | Idea | Qué se puede hacer |
 |---|---|---|
-| Portada | GASTON se imprime detrás del retrato y MORI adelante. La presentación va en la banda negra, para no escribir sobre la cara. | Mover los puntos, hacerlos explotar con un clic |
+| Portada | GASTON se imprime detrás del retrato y MORI adelante. La presentación va en la banda negra, para no escribir sobre la cara. | Hacer explotar los puntos con un clic |
 | Perfil | El texto se entinta a medida que se lee, con viñetas en lugar de íconos | |
 | REOS | El proyecto principal, contado en su propio ticket | Bajar para imprimir el ticket, leer un renglón con el láser, escanear el QR |
 | Trayectoria | Cada trabajo es un afiche que tapa al anterior | |
@@ -83,6 +83,7 @@ REOS factura, pesa e imprime tickets, así que la sección usa esos mismos objet
 ## Movimiento
 
 - **Protagonista:** el retrato. Todo lo demás lo acompaña.
+- **El retrato no reacciona al mouse.** Girar o apartar los puntos deformaba la cara. El mouse mueve las letras del nombre, el papel picado y el HOLA del contacto.
 - **Cantidad.** La guía recomienda uno o dos efectos fuertes y el pedido era tener muchos. Por eso existe la regla de los tres materiales: hay muchos efectos, pero hablan un solo idioma.
 - Micro 160 ms, entradas 600 ms, hojas 900 ms. Una sola curva: `cubic-bezier(.22, 1, .36, 1)`.
 - **Mismo ritmo en cualquier pantalla.** Lo que persigue un valor usa `chase` (`src/lib/frame.ts`), que avanza por tiempo y no por cuadro. Con `lerp` a secas iría al doble de velocidad en una pantalla de 120 Hz.
